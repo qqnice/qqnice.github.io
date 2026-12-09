@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS CLF-C02 考前衝刺：題庫 A2 概念精講（投影片）｜QQ 老師教學分享區</title>
+<meta name="description" content="CLF-C02 題庫 A2 教學投影片：103 張，四大領域 36 個概念與 59 題示範題；示範題作答前不顯示題號，按一下才顯示答案與出處。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0B1324;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none;overflow:hidden}
+#stage>section.cur{display:flex}
+#stage>section aside{display:none}
+:root{--navy:#15233F;--paper:#F6F4EE;--card:#FDFCF9;--line:#DDD8CB;--ink:#3B4556;--accent:#A84A14;--glow:#F2A65E;--note:#FBE3C4;--noteink:#3A2A1A;--notehead:#8A3B0E;}
+section{padding:128px;background:var(--paper);color:var(--navy);font-family:'Noto Sans TC',Arial,sans-serif;display:flex;flex-direction:column;}
+section p,section li,section td,section th{font-family:'Noto Sans TC',Arial,sans-serif;}
+.eyebrow{font-size:24px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin:0 0 12px;line-height:1.4;}
+h2{font-size:56px;font-weight:900;line-height:1.2;margin:0 0 36px;color:var(--navy);}
+.lead{font-size:30px;line-height:1.5;color:var(--ink);margin:0 0 28px;}
+.foot{font-size:24px;line-height:1.5;color:var(--ink);margin:24px 0 0;}
+.cols{display:flex;gap:64px;flex:1;align-items:flex-start;}
+.pts{flex:1;margin:0;padding-left:36px;}
+.pts li{font-size:30px;line-height:1.5;margin:0 0 20px;color:var(--navy);}
+.side{width:520px;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--accent);border-radius:12px;padding:36px 40px;}
+.side h3{font-size:24px;font-weight:700;color:var(--accent);margin:0 0 6px;}
+.side p{font-size:26px;line-height:1.45;margin:0 0 24px;color:var(--navy);}
+.t{width:100%;border-collapse:collapse;}
+.t th{font-size:24px;font-weight:700;text-align:left;color:var(--paper);background:var(--navy);padding:14px 20px;}
+.t td{font-size:26px;line-height:1.4;padding:14px 20px;border-bottom:2px solid var(--line);color:var(--navy);background:var(--card);vertical-align:top;}
+/* question */
+.qhead{display:flex;align-items:center;gap:20px;margin:0 0 24px;}
+.qhead .qnum{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700;margin:0 12px 0 0;}
+.tag{font-size:24px;margin:0;padding:4px 18px;border:2px solid var(--navy);border-radius:999px;line-height:1.4;}
+.tag.flag{background:var(--note);border-color:var(--notehead);color:var(--notehead);font-weight:700;}
+.qwrap{display:flex;gap:56px;flex:1;align-items:flex-start;}
+.qleft{flex:1;}
+.stem{font-size:30px;line-height:1.5;margin:0 0 24px;color:var(--navy);}
+.opt{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 22px;margin:0 0 12px;}
+.opt .ol{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:26px;margin:0;width:28px;line-height:1.45;color:var(--accent);}
+.opt .ot{font-size:26px;line-height:1.45;margin:0;flex:1;color:var(--navy);}
+.qright{width:600px;display:flex;flex-direction:column;gap:20px;}
+.ans{background:var(--navy);border-radius:16px;padding:28px 36px;}
+.ans h3{font-size:24px;font-weight:700;color:var(--glow);margin:0;}
+.ans .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700;color:var(--glow);margin:0 0 8px;line-height:1.2;}
+.ans .exp{font-size:24px;line-height:1.55;color:#DCE3EE;margin:0;}
+.note{background:var(--note);border-radius:16px;padding:22px 32px;border-left:8px solid var(--notehead);}
+.note h3{font-size:24px;font-weight:700;color:var(--notehead);margin:0 0 6px;}
+.note p{font-size:24px;line-height:1.5;color:var(--noteink);margin:0;}
+.fragment{opacity:0;transition:opacity .3s;}
+.fragment.visible{opacity:1;}
+/* divider & cover */
+.divider,.cover{background:var(--navy);color:var(--paper);}
+.divider .eyebrow,.cover .eyebrow{color:var(--glow);}
+.dnum{font-family:'Space Grotesk',Arial,sans-serif;font-size:160px;font-weight:700;color:var(--glow);margin:0;line-height:1;}
+.divider h1{font-size:72px;font-weight:900;margin:12px 0 16px;color:var(--paper);line-height:1.2;}
+.dstat{font-size:30px;color:#BFCBDD;margin:0 0 32px;}
+.dlist{columns:2;column-gap:64px;margin:0;padding-left:32px;}
+.dlist li{font-size:26px;line-height:1.5;color:var(--paper);margin:0 0 8px;}
+.cover{justify-content:center;}
+.cover h1{font-size:72px;font-weight:900;line-height:1.25;margin:0 0 32px;color:var(--paper);}
+.cover .sub{font-size:30px;color:#DCE3EE;margin:0 0 16px;}
+.cover .meta{font-size:24px;color:var(--glow);margin:0;}
+/* accent */
+.accent{background:var(--glow);}
+.accent .eyebrow{color:var(--navy);}
+.accent .foot{color:var(--navy);}
+.accent .t td{background:#F8C994;border-bottom-color:#E09A55;}
+/* gaps */
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;}
+.card{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--accent);border-radius:12px;padding:28px 32px;}
+.card h3{font-size:30px;font-weight:700;margin:0 0 10px;color:var(--navy);}
+.card p{font-size:26px;line-height:1.45;margin:0;color:var(--ink);}
+
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 14px;font:13px/1.4 'Noto Sans TC',sans-serif;color:#BFCBDD;background:linear-gradient(transparent,rgba(11,19,36,.85));opacity:.25;transition:opacity .2s;z-index:10}
+#ui:hover,body.ui #ui{opacity:1}
+#ui button,#ui a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#F6F4EE;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer;text-decoration:none}
+#ui select{font:inherit;background:#15233F;color:#F6F4EE;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:3px 6px;max-width:42vw}
+#ui .sp{flex:1}
+#prog{position:fixed;left:0;top:0;height:4px;background:#F2A65E;z-index:11;transition:width .2s}
+#notes{position:fixed;right:14px;bottom:52px;width:min(520px,90vw);max-height:40vh;overflow:auto;background:#FDFCF9;color:#15233F;border-radius:10px;padding:14px 18px;font:15px/1.6 'Noto Sans TC',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:12}
+#notes b{color:#A84A14}
+.hint-adv{position:absolute;right:48px;bottom:36px;font:22px 'Noto Sans TC',sans-serif;color:#A84A14;opacity:.75}
+.question .src{font-size:24px;color:#fff;margin:0 0 10px;font-weight:700}
+section.dense{padding:96px 112px}section.dense .stem,section.dense .pts li{font-size:27px}section.dense .opt .ot{font-size:24px}section.dense .ans .exp,section.dense .note p{font-size:22px}section.dense h2{font-size:50px;margin-bottom:24px}
+section.denser{padding:72px 96px}section.denser .stem,section.denser .pts li{font-size:25px;margin-bottom:12px}section.denser .opt .ot{font-size:22px}section.denser .ans .exp,section.denser .note p{font-size:20px}section.denser .qright{width:640px}
+section.densest .stem,section.densest .pts li{font-size:23px}section.densest .opt{padding:6px 18px;margin-bottom:8px}section.densest .opt .ot{font-size:21px}section.densest .ans{padding:20px 28px}section.densest .ans .exp,section.densest .note p{font-size:19px}section.densest .ans .big{font-size:44px}
+.dlist.many li{font-size:22px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage">
+<section id="cover" class="cover">
+<p class="eyebrow">考前輔導教材</p>
+<h1>AWS Certified Cloud Practitioner<br>CLF-C02 概念精講・題庫 A2</h1>
+<p class="sub">以題庫 A2 的 100 題為範例，整理四大領域 36 個概念</p>
+<p class="meta">每個概念：教學重點　→　示範題（作答前不顯示題號）</p>
+<aside>本教材依題庫 A2 編排。概念頁標示相關題號供對照；示範題作答前不顯示題號，按一下顯示答案時才一併顯示出處題號，示範題順序也不依題號排列。</aside>
+</section>
+<section id="overview" class="concept">
+<p class="eyebrow">課程地圖</p>
+<h2>四大領域與本題庫的題數</h2>
+<table class="t">
+<tr><th>領域</th><th>官方權重</th><th>本題庫題數</th><th>概念數</th></tr>
+<tr><td>01　雲端概念</td><td>24%</td><td>16 題</td><td>6</td></tr>
+<tr><td>02　安全與合規</td><td>30%</td><td>12 題</td><td>6</td></tr>
+<tr><td>03　雲端技術與服務</td><td>34%</td><td>63 題</td><td>20</td></tr>
+<tr><td>04　計費、定價與支援</td><td>12%</td><td>9 題</td><td>4</td></tr>
+</table>
+<p class="foot">官方權重出自 CLF-C02 考試指南；開課前建議以官方 PDF 再確認一次。</p>
+<aside>A2 比 A1 更集中在領域三，其中儲存（Q1–20，扣除三題歸入安全）17 題、資料庫 15 題、Auto Scaling 與監控 12 題。A1 大量出現的 VPC 網路在 A2 幾乎沒有，兩份題庫在領域三的內容互補。領域二只有 12 題、領域四只有 9 題，都明顯低於官方權重；若 A2 單獨授課，安全與計費需要從 A1 或外部教材補足（見第七節）。</aside>
+</section>
+<section id="d1" class="divider">
+<p class="eyebrow">領域一</p>
+<p class="dnum">01</p>
+<h1>雲端概念</h1>
+<p class="dstat">本題庫 16 題　｜　官方權重 24%</p>
+<ul class="dlist">
+<li>1.1　雲端運算六大優勢（複習）</li>
+<li>1.2　AWS Well-Architected Framework：六大支柱與設計原則</li>
+<li>1.3　高可用性設計：消除單點故障、多 AZ 與水平擴展</li>
+<li>1.4　鬆散耦合</li>
+<li>1.5　災難復原：RTO／RPO 與 DR 策略</li>
+<li>1.6　遷移策略</li>
+</ul>
+<aside>領域一共 6 個概念。</aside>
+</section>
+<section id="c101" class="concept">
+<p class="eyebrow">領域一・1.1　｜　相關題號 Q98</p>
+<h2>雲端運算六大優勢（複習）</h2>
+<ul class="pts">
+<li>六大優勢沿用 A1：以可變支出取代固定支出、享有規模經濟、不必臆測容量、提升速度與敏捷性、不必花錢經營與維護資料中心、數分鐘內推向全球。</li>
+<li>本題的干擾項「保證所有應用程式永不故障」：雲端提供的是建構高可用架構的工具，而不是可用性保證，這正好銜接 1.3「為故障而設計」。</li>
+<li>用語提醒同 A1：題庫寫「以變動支出取代資本支出」，AWS 現行白皮書寫法為「Trade fixed expense for variable expense」。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q98</aside>
+</section>
+<section id="c101-d1" class="question">
+<p class="eyebrow">領域一・1.1 雲端運算六大優勢（複習）　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪一項「不是」AWS 所提出的雲端運算六大優勢之一？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">以變動支出取代資本支出</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">受惠於大規模經濟</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">保證所有應用程式永不故障</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">停止猜測容量</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 98 題</p><p class="exp">AWS 的六大優勢為：以變動支出取代資本支出、受惠於大規模經濟、停止猜測容量、提高速度與敏捷性、不再花錢營運與維護資料中心、幾分鐘內全球化。雲端無法保證應用程式永不故障，因此仍需要「為故障而設計」。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 98 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c102" class="concept">
+<p class="eyebrow">領域一・1.2　｜　相關題號 Q38、Q39、Q40、Q41、Q42、Q53、Q55</p>
+<h2>AWS Well-Architected Framework：六大支柱與設計原則</h2>
+<ul class="pts">
+<li>六大支柱：卓越營運、安全性、可靠性、效能效率、成本最佳化、永續性（永續性於 2021 年加入，舊教材可能只列五項）。</li>
+<li>情境判斷比記名稱更重要：沒有備份、沒演練還原 → 可靠性（Q53）；長期過度佈建、使用率低 → 成本最佳化＋永續性（Q55）；提高使用率、選用節能執行個體 → 永續性（Q42）。</li>
+<li>設計原則容易混淆的三組：「停止猜測容量」屬可靠性；「採用消費模式」屬成本最佳化；「讓進階技術大眾化、使用無伺服器、更常實驗」屬效能效率（Q41）；「在所有層級套用安全、最小權限」屬安全性（Q40）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q40／Q55。講解切入點：逐一說明 B、C 分別屬於哪個支柱，一題可複習三個支柱；題幹問「哪兩個支柱」，但為單選題，選項本身就是組合。</aside>
+</section>
+<section id="c102-d1" class="question">
+<p class="eyebrow">領域一・1.2 AWS Well-Architected Framework：六大支柱與設計原則　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊為了應付偶發尖峰，長期執行 3 倍於平時需求的 EC2 容量，平均使用率不到 15%。這主要違反了哪兩個支柱的精神？最佳答案是：</p>
+<div class="opt"><p class="ol">A</p><p class="ot">安全性與可靠性</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">只有安全性</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">成本最佳化與永續性</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">安全性與卓越營運</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 55 題</p><p class="exp">長期過度佈建且使用率極低，會浪費費用（成本最佳化），也浪費能源與硬體資源（永續性的「將使用率最大化」原則）。改善方式是採用 Auto Scaling 依需求調整容量，並選擇合適大小的執行個體。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 55 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c102-d2" class="question">
+<p class="eyebrow">領域一・1.2 AWS Well-Architected Framework：六大支柱與設計原則　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪一項是 Well-Architected 安全性支柱的設計原則？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">盡量使用最新的硬體</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">採用消費模式付費</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">停止猜測容量需求</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">在所有層級套用安全性（defense in depth）並實施最小權限</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 40 題</p><p class="exp">安全性支柱的設計原則包括建立強大的身分基礎（最小權限）、維持可追溯性、在所有層級套用安全性、自動化安全最佳實務、保護傳輸中與靜態資料、讓人員遠離資料、為安全事件做好準備。「停止猜測容量」屬於可靠性；「消費模式」屬於成本最佳化。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 40 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c103" class="concept">
+<p class="eyebrow">領域一・1.3　｜　相關題號 Q43、Q49、Q51、Q54</p>
+<h2>高可用性設計：消除單點故障、多 AZ 與水平擴展</h2>
+<ul class="pts">
+<li>高可用的核心是消除單點故障：至少兩個 AZ＋負載平衡（Q43）；換大台機器或加大磁碟仍是單點。</li>
+<li>垂直擴展（scale up，換更大規格，有上限、常需重啟）與水平擴展（scale out，增加數量，搭配 ELB）的區別（Q49）。</li>
+<li>三層式架構的標準配置：負載平衡器在公有子網路，應用與資料庫層在跨多 AZ 的私有子網路（Q51）。</li>
+<li>能承受單一 AZ 故障的兩個典型做法：跨多 AZ 的 Auto Scaling 群組、RDS Multi-AZ（Q54）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q43／Q54</aside>
+</section>
+<section id="c103-d1" class="question">
+<p class="eyebrow">領域一・1.3 高可用性設計：消除單點故障、多 AZ 與水平擴展　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司要讓網站能承受單一可用區域故障。下列哪兩項設計最直接有效？（選擇兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">將資料庫放在 EC2 執行個體儲存</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">把所有 EC2 執行個體放在同一個 AZ 的置放群組</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">只使用單一大型 EC2 執行個體</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">以 Auto Scaling 群組跨多個 AZ 執行 EC2 執行個體</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">將 RDS 設定為 Multi-AZ 部署</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D、E</p><p class="src">出處：題庫 A2 第 54 題</p><p class="exp">跨多個 AZ 的 Auto Scaling 群組可在某個 AZ 故障時於其他 AZ 維持或補足執行個體；RDS Multi-AZ 則在另一個 AZ 維持備用資料庫並自動容錯移轉。把執行個體集中在單一 AZ、只用單一執行個體或把資料庫放在暫存儲存，都無法承受 AZ 故障。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 54 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c103-d2" class="question">
+<p class="eyebrow">領域一・1.3 高可用性設計：消除單點故障、多 AZ 與水平擴展　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某網站目前只在一個可用區域中執行一台 EC2 執行個體。若要提高可用性，最基本且有效的改善是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">改用更大的執行個體類型</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將執行個體移到另一個區域的單一可用區域</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">增加 EBS 磁碟區容量</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">在至少兩個可用區域部署執行個體，前面加上 Elastic Load Balancing</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 43 題</p><p class="exp">消除單點故障是高可用性的核心：在多個 AZ 部署執行個體並以負載平衡器分配流量，任一 AZ 或執行個體故障時，流量會自動導向健康的執行個體。換大台執行個體或加大磁碟只提升容量，仍是單點故障；搬到另一個區域的單一 AZ 也沒有解決問題。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 43 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c104" class="concept">
+<p class="eyebrow">領域一・1.4　｜　相關題號 Q44</p>
+<h2>鬆散耦合</h2>
+<ul class="pts">
+<li>同步呼叫使前後端必須同時可用；在中間放入 Amazon SQS 佇列，前端送出訊息即可回應，後端依自身速度處理，雙方可獨立擴展。</li>
+<li>延長逾時、合併到同一台機器都不是解耦。SQS 與 Step Functions 的差別見 3.15。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q44</aside>
+</section>
+<section id="c104-d1" class="question">
+<p class="eyebrow">領域一・1.4 鬆散耦合　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某訂單系統的前端網站直接同步呼叫後端處理程式，後端一忙碌就導致前端逾時。哪一項做法最能實現「鬆散耦合」？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">在前後端之間加入 Amazon SQS 佇列</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">增加前端網站的逾時時間到 24 小時</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">把前端與後端合併在同一台 EC2 執行個體</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">把後端改放在更遠的區域</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 44 題</p><p class="exp">SQS 是全受管訊息佇列，前端把訂單訊息放入佇列後即可回應使用者，後端依自身能力取出處理，兩者不必同時可用、也可獨立擴展，這就是鬆散耦合。合併在同一台機器會增加耦合與單點故障；搬到更遠區域只增加延遲；延長逾時沒有解決根本問題。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 44 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c105" class="concept">
+<p class="eyebrow">領域一・1.5　｜　相關題號 Q47、Q48</p>
+<h2>災難復原：RTO／RPO 與 DR 策略</h2>
+<ul class="pts">
+<li>RTO：中斷後恢復服務的最長可接受時間；RPO：可接受遺失多久的資料。記法：RTO 看「時間」（Time to recover），RPO 看「資料點」（Point）。</li>
+<li>四種 DR 策略由便宜到昂貴、由慢到快：備份與還原 → 指示燈（pilot light，只有核心資料持續複寫，應用伺服器平時關閉）→ 暖待命（縮小規模但完整運作的環境）→ 多站點主動－主動。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q47／Q48。講解切入點：與 A 暖待命比較，差在「備援端平時有沒有在跑完整但縮小的環境」。</aside>
+</section>
+<section id="c105-d1" class="question">
+<p class="eyebrow">領域一・1.5 災難復原：RTO／RPO 與 DR 策略　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司在備援區域只持續複寫資料庫等核心元件，應用程式伺服器平時關閉，災難時再快速啟動並擴展。這屬於哪一種 DR 策略？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">暖待命（Warm standby）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">備份與還原</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">多站點主動－主動</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">指示燈（Pilot light）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 48 題</p><p class="exp">指示燈策略像瓦斯爐的小火種：備援區域保持核心資料（例如資料庫複寫）持續運作，其他元件平時關閉或只保留範本，災難時再啟動與擴展。暖待命則是在備援區域維持一套縮小規模但可運作的完整環境；多站點則兩邊同時承接流量。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 48 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c105-d2" class="question">
+<p class="eyebrow">領域一・1.5 災難復原：RTO／RPO 與 DR 策略　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司定義「系統中斷後必須在 1 小時內恢復服務」，且「最多只能遺失 15 分鐘的資料」。這兩個指標分別是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">1 小時是 RPO，15 分鐘是 RTO</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">兩者都是 SLA</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">1 小時是 RTO，15 分鐘是 RPO</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">兩者都是 MTBF</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 47 題</p><p class="exp">RTO（復原時間目標）是中斷後必須恢復服務的最長時間；RPO（復原點目標）是可接受遺失資料的最長時間範圍。因此 1 小時是 RTO、15 分鐘是 RPO。SLA 是服務等級協議；MTBF 是平均故障間隔時間。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 47 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c106" class="concept">
+<p class="eyebrow">領域一・1.6　｜　相關題號 Q93</p>
+<h2>遷移策略</h2>
+<ul class="pts">
+<li>沿用 A1 的 7R：rehost（lift and shift，不改程式，最快）、replatform、refactor、repurchase、retire、retain、relocate。</li>
+<li>Rehost 常搭配 AWS Application Migration Service。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q93</aside>
+</section>
+<section id="c106-d1" class="question">
+<p class="eyebrow">領域一・1.6 遷移策略　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司將地端應用程式「原封不動」地搬到 EC2 上，不修改程式碼，以求最快完成遷移。這屬於哪一種遷移策略？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">重新購買（Repurchase）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">汰除（Retire）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">重新託管（Rehost，lift and shift）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">重新建構（Refactor／Re-architect）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 93 題</p><p class="exp">重新託管（rehost）是把應用程式直接搬到雲端，不做程式修改，速度最快，常搭配 AWS Application Migration Service。重新建構是為了雲端原生能力而大幅修改架構；汰除是關閉不再需要的應用程式；重新購買是改用 SaaS 等新產品。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 93 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d2" class="divider">
+<p class="eyebrow">領域二</p>
+<p class="dnum">02</p>
+<h1>安全與合規</h1>
+<p class="dstat">本題庫 12 題　｜　官方權重 30%</p>
+<ul class="dlist">
+<li>2.1　共同責任模型：受管與無伺服器服務</li>
+<li>2.2　S3 的存取控制與資料保護</li>
+<li>2.3　網路與應用層防護：私有子網路、AWS WAF、AWS Shield</li>
+<li>2.4　加密金鑰與憑證：AWS KMS、AWS Certificate Manager</li>
+<li>2.5　威脅偵測與事件調查：Amazon GuardDuty、Amazon Detective</li>
+<li>2.6　合規文件：AWS Artifact</li>
+</ul>
+<aside>領域二共 6 個概念。</aside>
+</section>
+<section id="c201" class="concept">
+<p class="eyebrow">領域二・2.1　｜　相關題號 Q97</p>
+<h2>共同責任模型：受管與無伺服器服務</h2>
+<ul class="pts">
+<li>服務抽象化程度越高，AWS 承擔越多：EC2 客戶要修補作業系統；Lambda 的作業系統、執行環境、容量都由 AWS 負責。</li>
+<li>不論哪種服務，客戶都要負責自己的程式碼、資料與 IAM 權限設定。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q97</aside>
+</section>
+<section id="c201-d1" class="question">
+<p class="eyebrow">領域二・2.1 共同責任模型：受管與無伺服器服務　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">依共同責任模型，使用 AWS Lambda 時，下列哪兩項是「客戶」的責任？（選擇兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">函式程式碼的安全性</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">維護 Lambda 的實體伺服器</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">指派給函式的 IAM 執行角色權限</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">管理 Lambda 執行環境的容量</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">修補執行 Lambda 的作業系統</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 A2 第 97 題</p><p class="exp">Lambda 屬於抽象化程度高的受管服務，AWS 負責作業系統、執行環境、容量與實體基礎設施；客戶仍負責自己的程式碼、資料，以及 IAM 權限的設定（最小權限）。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 97 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c202" class="concept">
+<p class="eyebrow">領域二・2.2　｜　相關題號 Q10、Q11、Q13</p>
+<h2>S3 的存取控制與資料保護</h2>
+<ul class="pts">
+<li>存取控制工具：儲存貯體政策（資源型）與 IAM 身分型政策（Q11）；Network ACL 是子網路防火牆，與 S3 物件授權無關。</li>
+<li>S3 Block Public Access 可在帳戶或儲存貯體層級設定，覆蓋允許公開的政策與 ACL；新建儲存貯體預設已啟用（Q10）。加密保護內容，不能阻止公開。</li>
+<li>WORM 合規保存用 S3 Object Lock；合規模式（compliance mode）下連 root 使用者也無法在保存期限內刪改（Q13）。只開版本控制仍可刪除舊版本。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q10／Q13</aside>
+</section>
+<section id="c202-d1" class="question">
+<p class="eyebrow">領域二・2.2 S3 的存取控制與資料保護　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某金融機構依法規必須以「一次寫入、多次讀取（WORM）」方式保存電子紀錄，在保存期限內任何人（包括根使用者）都不能刪除或修改。應使用哪一項 S3 功能？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">S3 物件鎖定的合規模式（Compliance mode）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">S3 版本控制</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">S3 生命週期到期規則</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 伺服器存取日誌</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 13 題</p><p class="exp">S3 Object Lock 提供 WORM 保護；在合規模式下，保存期限內任何使用者（包括根使用者）都無法覆寫或刪除該物件版本，可用於滿足金融紀錄保存法規。只有版本控制無法阻止刪除舊版本；生命週期到期會刪除資料，方向相反；存取日誌只記錄請求。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 13 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c202-d2" class="question">
+<p class="eyebrow">領域二・2.2 S3 的存取控制與資料保護　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司要確保整個 AWS 帳戶中沒有任何 S3 儲存貯體被意外設為公開存取。最直接的設定是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">將所有物件移到 S3 Glacier</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在帳戶層級啟用 S3 封鎖公開存取（Block Public Access）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">啟用 S3 Transfer Acceleration</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">為每個物件啟用伺服器端加密</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 10 題</p><p class="exp">S3 Block Public Access 可在帳戶或儲存貯體層級設定，覆蓋任何允許公開存取的 ACL 或儲存貯體政策，是防止意外公開最直接的控制措施（新建立的儲存貯體預設已啟用）。加密保護的是資料內容，無法阻止公開存取；其他選項與存取控制無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 10 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c203" class="concept">
+<p class="eyebrow">領域二・2.3　｜　相關題號 Q32、Q86、Q87</p>
+<h2>網路與應用層防護：私有子網路、AWS WAF、AWS Shield</h2>
+<ul class="pts">
+<li>資料庫放私有子網路，安全群組只允許應用層安全群組連入（Q32）；密碼不寫進原始碼，改用 AWS Secrets Manager。</li>
+<li>AWS WAF：第 7 層 Web 應用程式防火牆，防 SQL 隱碼、XSS，可依 IP、國家、請求速率設規則，掛在 CloudFront、ALB、API Gateway 前（Q86）。</li>
+<li>AWS Shield：Standard 自動且免費，防常見第 3、4 層 DDoS；Advanced 付費，加上進階緩解、成本保護與 Shield 回應團隊（Q87）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q86／Q87</aside>
+</section>
+<section id="c203-d1" class="question">
+<p class="eyebrow">領域二・2.3 網路與應用層防護：私有子網路、AWS WAF、AWS Shield　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於 AWS Shield，下列敘述何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Shield 用於掃描作業系統弱點</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Shield Standard 必須另外付費訂閱</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Shield Standard 自動提供給所有 AWS 客戶且不另收費，可防禦常見的網路層與傳輸層 DDoS 攻擊</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Shield 用於管理加密金鑰</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 87 題</p><p class="exp">Shield Standard 自動且免費地保護所有 AWS 客戶，防禦常見的第 3、4 層 DDoS 攻擊；Shield Advanced 為付費服務，提供更進階的偵測與緩解、成本保護，以及 Shield 回應團隊的支援。弱點掃描是 Inspector 的功能；金鑰管理是 KMS 的功能。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 87 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c203-d2" class="question">
+<p class="eyebrow">領域二・2.3 網路與應用層防護：私有子網路、AWS WAF、AWS Shield　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某網站想封鎖 SQL 隱碼攻擊與跨網站指令碼（XSS）等常見 Web 攻擊，並可依 IP 或國家設定規則。應在 CloudFront 或 ALB 前使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Macie</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS WAF</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Inspector</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 86 題</p><p class="exp">AWS WAF 是 Web 應用程式防火牆，可在 CloudFront、ALB、API Gateway 等資源上依規則過濾 HTTP(S) 請求，防禦 SQL 隱碼攻擊、XSS，並可依 IP、地理位置或請求速率封鎖。Inspector 掃描弱點；Artifact 提供合規文件；Macie 偵測敏感資料。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 86 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c204" class="concept">
+<p class="eyebrow">領域二・2.4　｜　相關題號 Q88、Q89</p>
+<h2>加密金鑰與憑證：AWS KMS、AWS Certificate Manager</h2>
+<ul class="pts">
+<li>KMS：建立與控管加密金鑰，與 EBS、S3、RDS 整合，金鑰使用紀錄寫入 CloudTrail（Q89）。</li>
+<li>ACM：公有 TLS 憑證，供 ALB、CloudFront 等整合服務使用；不可匯出的公有憑證免費，符合資格者可受管續約（Q88）。自 2025 年 6 月起 ACM 另提供可匯出的公有憑證，需付費，這正是題幹特別寫「不可匯出」的原因。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q89</aside>
+</section>
+<section id="c204-d1" class="question">
+<p class="eyebrow">領域二・2.4 加密金鑰與憑證：AWS KMS、AWS Certificate Manager　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司需要建立與控管用於加密 EBS、S3、RDS 資料的加密金鑰，並以 CloudTrail 稽核金鑰的每一次使用。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Key Management Service（AWS KMS）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Certificate Manager</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS WAF</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Cognito</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 89 題</p><p class="exp">AWS KMS 讓客戶建立與管理加密金鑰，並與 EBS、S3、RDS 等大量 AWS 服務整合，金鑰使用紀錄會寫入 CloudTrail 以便稽核。ACM 管理 SSL/TLS 憑證；Cognito 管理應用程式使用者的身分驗證；WAF 是 Web 防火牆。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 89 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c205" class="concept">
+<p class="eyebrow">領域二・2.5　｜　相關題號 Q85、Q100</p>
+<h2>威脅偵測與事件調查：Amazon GuardDuty、Amazon Detective</h2>
+<ul class="pts">
+<li>用一條調查流程串起來：GuardDuty 偵測（分析 CloudTrail、VPC 流量日誌、DNS 日誌）→ Detective 追查根本原因（建立資源與行為的關聯圖）。</li>
+<li>常見干擾項對照：Inspector 掃描軟體弱點與網路暴露；Macie 偵測 S3 中的敏感資料；Shield 防 DDoS。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q85／Q100</aside>
+</section>
+<section id="c205-d1" class="question">
+<p class="eyebrow">領域二・2.5 威脅偵測與事件調查：Amazon GuardDuty、Amazon Detective　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">GuardDuty 發現某台 EC2 執行個體疑似遭入侵。資安人員想以視覺化方式追溯相關資源、IP 與使用者行為的關聯，找出根本原因。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Polly</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Budgets</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Detective</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Outposts</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 100 題</p><p class="exp">Amazon Detective 會自動彙整 CloudTrail、VPC 流量日誌、GuardDuty 發現等資料，建立資源與行為之間的關聯圖，協助分析與調查安全事件的根本原因。Budgets 管理預算；Polly 是文字轉語音；Outposts 是地端部署的 AWS 基礎設施。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 100 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c205-d2" class="question">
+<p class="eyebrow">領域二・2.5 威脅偵測與事件調查：Amazon GuardDuty、Amazon Detective　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司想持續分析 CloudTrail 事件、VPC 流量日誌與 DNS 日誌，以機器學習自動偵測帳戶中的惡意活動或遭入侵的執行個體。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon GuardDuty</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Shield Standard</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Inspector</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 85 題</p><p class="exp">GuardDuty 是威脅偵測服務，持續分析 CloudTrail、VPC 流量日誌、DNS 日誌等資料來源，以機器學習與威脅情資辨識異常與惡意活動。Inspector 掃描軟體弱點與網路暴露；Artifact 提供合規報告；Shield Standard 防禦 DDoS 攻擊。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 85 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c206" class="concept">
+<p class="eyebrow">領域二・2.6　｜　相關題號 Q90</p>
+<h2>合規文件：AWS Artifact</h2>
+<ul class="pts">
+<li>Artifact 是下載 AWS 第三方稽核報告（ISO、SOC、PCI）與檢閱協議的自助入口。</li>
+<li>與 Trusted Advisor（最佳實務建議）、AWS Health Dashboard（服務事件）區分。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q90</aside>
+</section>
+<section id="c206-d1" class="question">
+<p class="eyebrow">領域二・2.6 合規文件：AWS Artifact　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">稽核人員要求公司提供 AWS 的 ISO 27001 與 SOC 報告等第三方稽核文件。公司應從哪裡下載？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Inspector</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Health Dashboard</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Trusted Advisor</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 90 題</p><p class="exp">AWS Artifact 是自助式入口網站，可隨需下載 AWS 的安全與合規報告（例如 ISO 認證、SOC 報告、PCI 報告），也可檢閱並接受某些協議。Trusted Advisor 提供最佳實務建議；Inspector 掃描弱點；Health Dashboard 顯示服務事件。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 90 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d3" class="divider">
+<p class="eyebrow">領域三</p>
+<p class="dnum">03</p>
+<h1>雲端技術與服務</h1>
+<p class="dstat">本題庫 63 題　｜　官方權重 34%</p>
+<ul class="dlist many">
+<li>3.1　儲存類型：物件、區塊、檔案與執行個體儲存</li>
+<li>3.2　Amazon EBS：快照、跨區域與磁碟區類型</li>
+<li>3.3　Amazon S3 基礎：命名、版本控制、跨區域複寫、靜態網站</li>
+<li>3.4　S3 儲存類別</li>
+<li>3.5　檔案服務與混合雲儲存：Amazon FSx、AWS Storage Gateway</li>
+<li>3.6　集中式備份：AWS Backup</li>
+<li>3.7　Amazon RDS：引擎、Multi-AZ 與讀取複本</li>
+<li>3.8　Amazon Aurora 與 Aurora Global Database</li>
+<li>3.9　NoSQL 與專用資料庫</li>
+<li>3.10　資料倉儲與記憶體快取：Amazon Redshift、Amazon ElastiCache</li>
+<li>3.11　資料庫遷移：AWS SCT 與 AWS DMS</li>
+<li>3.12　Elastic Load Balancing：ALB、NLB、GWLB 與健康檢查</li>
+<li>3.13　Amazon EC2 Auto Scaling</li>
+<li>3.14　監控與稽核：Amazon CloudWatch 與 AWS CloudTrail</li>
+<li>3.15　事件驅動與工作流程：Amazon EventBridge、AWS Step Functions</li>
+<li>3.16　無伺服器與容器：API Gateway＋Lambda＋DynamoDB、AWS Fargate</li>
+<li>3.17　存取 AWS 與開發者工具</li>
+<li>3.18　內容傳遞與混合連線：Amazon CloudFront、AWS Direct Connect</li>
+<li>3.19　AI／ML 服務</li>
+<li>3.20　資料分析與商業應用服務</li>
+</ul>
+<aside>領域三共 20 個概念。</aside>
+</section>
+<section id="c301" class="concept">
+<p class="eyebrow">領域三・3.1　｜　相關題號 Q1、Q5、Q19</p>
+<h2>儲存類型：物件、區塊、檔案與執行個體儲存</h2>
+<ul class="pts">
+<li>物件儲存（S3）：資料＋中繼資料＋唯一鍵，以 HTTP(S) API 存取，不需掛載；修改內容要重新上傳整個物件。</li>
+<li>區塊儲存（EBS）：切成區塊，只改寫變動的區塊，適合資料庫與頻繁小幅更新（Q19）。</li>
+<li>檔案儲存（EFS、FSx）：共享檔案系統，需要掛載。</li>
+<li>Instance store：主機上的暫存磁碟，停止、休眠、終止或硬碟故障時資料遺失，重新開機則保留（Q5）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q1／Q5。講解切入點：C（reboot）是最常見的錯答。</aside>
+</section>
+<section id="c301-d1" class="question">
+<p class="eyebrow">領域三・3.1 儲存類型：物件、區塊、檔案與執行個體儲存　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪一種情況會使 EC2 執行個體儲存（Instance store）上的資料遺失？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">將執行個體加入安全群組</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">對執行個體建立 AMI</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">作業系統重新開機（reboot）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">執行個體被停止（stop）或終止（terminate）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 5 題</p><p class="exp">Instance store 是實體主機上的暫存磁碟，執行個體停止、休眠或終止，或底層硬碟故障時資料都會遺失；單純重新開機則會保留。因此它適合暫存檔、快取或可重建的資料，不適合存放需要長期保存的資料。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 5 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c301-d2" class="question">
+<p class="eyebrow">領域三・3.1 儲存類型：物件、區塊、檔案與執行個體儲存　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司需要一種儲存服務，能以 HTTP(S) 透過 API 存取上億個圖片檔，每個檔案附帶中繼資料，且不需要掛載到任何伺服器。哪一種儲存類型最適合？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">區塊儲存（Amazon EBS）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">執行個體儲存（Instance store）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">檔案儲存（Amazon EFS）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">物件儲存（Amazon S3）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 1 題</p><p class="exp">物件儲存以「物件＝資料＋中繼資料＋唯一鍵」的方式保存，透過 HTTP(S) API 存取，容量幾乎無上限，正好用於大量圖片。EBS 與 Instance store 是區塊儲存，必須連接到 EC2 執行個體；EFS 是需要掛載的共享檔案系統。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 1 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c302" class="concept">
+<p class="eyebrow">領域三・3.2　｜　相關題號 Q2、Q3、Q4</p>
+<h2>Amazon EBS：快照、跨區域與磁碟區類型</h2>
+<ul class="pts">
+<li>EBS 磁碟區綁在單一 AZ；要搬到其他區域，必須「建立快照 → 複製快照到目標區域 → 由快照建立新磁碟區」（Q2）。</li>
+<li>快照存放在 S3，採增量方式；刪除某一份快照，其餘快照仍可還原（Q3）。</li>
+<li>磁碟區類型：gp3（一般 SSD）、io2（佈建 IOPS SSD）、st1（傳輸量最佳化 HDD，循序讀取、低成本）（Q4）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q2／Q4</aside>
+</section>
+<section id="c302-d1" class="question">
+<p class="eyebrow">領域三・3.2 Amazon EBS：快照、跨區域與磁碟區類型　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">一個大型日誌分析工作負載以大量循序讀取為主，重視每秒傳輸量（MB/s）且希望成本低於 SSD。哪一種 EBS 類型最合適？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">佈建 IOPS SSD（io2）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">一般用途 SSD（gp3）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">傳輸量最佳化 HDD（st1）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">EC2 執行個體儲存</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 4 題</p><p class="exp">st1 是以傳輸量計價與設計的 HDD 類型，適合大數據、資料倉儲、日誌處理等循序存取工作負載，成本低於 SSD。gp3 與 io2 以 IOPS 與低延遲見長，價格較高；Instance store 是暫存儲存，不適合保存日誌資料。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 4 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c302-d2" class="question">
+<p class="eyebrow">領域三・3.2 Amazon EBS：快照、跨區域與磁碟區類型　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">系統管理員想把某個可用區域中 EBS 磁碟區的資料，移到另一個區域重建。最直接的做法是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">直接將 EBS 磁碟區卸離後連接到另一區域的執行個體</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將磁碟區轉換為 Amazon EFS 檔案系統</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">建立 EBS 快照，將快照複製到目標區域後再建立新的磁碟區</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">啟用 EBS 磁碟區的跨區域自動複寫</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 2 題</p><p class="exp">EBS 快照是儲存在 Amazon S3 中的時間點增量備份，可以複製到其他區域，再從快照建立新的磁碟區。EBS 磁碟區本身無法直接跨區域連接，也沒有「跨區域自動複寫」的磁碟區設定；EBS 不能直接轉換為 EFS。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 2 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c303" class="concept">
+<p class="eyebrow">領域三・3.3　｜　相關題號 Q6、Q9、Q12、Q14</p>
+<h2>Amazon S3 基礎：命名、版本控制、跨區域複寫、靜態網站</h2>
+<ul class="pts">
+<li>一般用途儲存貯體預設位於全域命名空間，名稱在同一分割區內所有帳戶與區域間必須唯一；只能用小寫字母、數字、句點、連字號（Q6，另見第六節）。</li>
+<li>版本控制保留每次寫入的版本，刪除只加刪除標記，可救回誤刪或覆寫（Q9）。</li>
+<li>跨區域複寫（CRR）自動複製新物件到其他區域，來源與目的都須啟用版本控制（Q12）。</li>
+<li>靜態網站託管：只有 HTML、CSS、圖片時最省成本，不需伺服器（Q14）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q9／Q12</aside>
+</section>
+<section id="c303-d1" class="question">
+<p class="eyebrow">領域三・3.3 Amazon S3 基礎：命名、版本控制、跨區域複寫、靜態網站　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司為了法規與災難復原，需要讓上傳到某區域 S3 儲存貯體的新物件，自動複製到另一個區域的儲存貯體。應使用哪一項功能？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">EBS 快照複製</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon CloudFront</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">S3 跨區域複寫（CRR）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 生命週期規則</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 12 題</p><p class="exp">S3 跨區域複寫會將新寫入的物件非同步自動複製到其他區域的儲存貯體，用於法規遵循、降低延遲與災難復原；來源與目的儲存貯體都必須啟用版本控制。生命週期規則不會跨區域複製；CloudFront 是內容傳遞網路，只做快取；EBS 快照複製只適用於 EBS。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 12 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c303-d2" class="question">
+<p class="eyebrow">領域三・3.3 Amazon S3 基礎：命名、版本控制、跨區域複寫、靜態網站　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊擔心使用者誤刪或覆寫 S3 中的重要檔案。哪一項 S3 功能最能協助還原先前版本？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">S3 Select</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">S3 靜態網站託管</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">S3 Transfer Acceleration</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 版本控制（Versioning）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 9 題</p><p class="exp">啟用版本控制後，同一物件的每次寫入都會保留成不同版本，刪除時只會加上刪除標記，因此可以還原被誤刪或覆寫的檔案。Transfer Acceleration 加速上傳；S3 Select 用 SQL 取出物件的部分內容；靜態網站託管用於提供網頁。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 9 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c304" class="concept">
+<p class="eyebrow">領域三・3.4　｜　相關題號 Q7、Q8、Q20</p>
+<h2>S3 儲存類別</h2>
+<ul class="pts">
+<li>以三個問題選類別：多久存取一次？取回要多快？能否接受單一 AZ 遺失？</li>
+<li>Standard（常用）→ Standard-IA（不常用，多 AZ）→ One Zone-IA（不常用、可重建，單一 AZ，最便宜的 IA）→ Glacier Instant Retrieval（每季一次、仍需毫秒取回）→ Glacier Flexible Retrieval（分鐘到小時）→ Glacier Deep Archive（數小時，最便宜）。Intelligent-Tiering 用於存取模式未知。</li>
+<li>單一 AZ 的類別：One Zone-IA、Express One Zone；其餘（含 Glacier 系列）至少存放於 3 個 AZ（Q20）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q7／Q8</aside>
+</section>
+<section id="c304-d1" class="question">
+<p class="eyebrow">領域三・3.4 S3 儲存類別　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某醫院的影像檔一季只會被調閱一次左右，但一旦需要調閱，醫師必須在毫秒內開啟檔案。哪一個儲存類別最適合？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">S3 Glacier Instant Retrieval</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">S3 One Zone-IA</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">S3 Glacier Flexible Retrieval</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 Glacier Deep Archive</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 8 題</p><p class="exp">S3 Glacier Instant Retrieval 適合很少存取（約每季一次）但需要毫秒取回的封存資料，例如醫學影像與新聞媒體素材。Flexible Retrieval 取回需數分鐘到數小時；Deep Archive 需數小時；One Zone-IA 雖可毫秒取回，但只存在單一 AZ，不適合重要醫療影像。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 8 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c304-d2" class="question">
+<p class="eyebrow">領域三・3.4 S3 儲存類別　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司要保存可以在需要時重新產生的縮圖檔，存取不頻繁，且希望以最低成本儲存，即使單一可用區域故障導致資料遺失也可接受。哪一個儲存類別最適合？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">S3 Standard-IA</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">S3 Standard</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">S3 One Zone-IA</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 Intelligent-Tiering</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 7 題</p><p class="exp">S3 One Zone-IA 只把資料存在單一可用區域，價格比 Standard-IA 低，適合不常存取且可重建的資料。代價是若該 AZ 損毀資料可能遺失，題目已表示可接受。Standard 與 Standard-IA 跨多個 AZ 保存，成本較高。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 7 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c305" class="concept">
+<p class="eyebrow">領域三・3.5　｜　相關題號 Q15、Q16、Q17</p>
+<h2>檔案服務與混合雲儲存：Amazon FSx、AWS Storage Gateway</h2>
+<ul class="pts">
+<li>FSx for Windows File Server：SMB、NTFS、Active Directory 整合（Q15）；FSx for Lustre：高效能運算；EFS：NFS、Linux。</li>
+<li>Storage Gateway 三種主要型態：S3 File Gateway（NFS／SMB 介面，資料存 S3，地端快取常用資料，Q16）、Volume Gateway（iSCSI 區塊）、Tape Gateway（虛擬磁帶庫，現有備份軟體不必改，Q17）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q16／Q17</aside>
+</section>
+<section id="c305-d1" class="question">
+<p class="eyebrow">領域三・3.5 檔案服務與混合雲儲存：Amazon FSx、AWS Storage Gateway　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司現有的備份軟體會將資料寫入實體磁帶庫，希望在不改變備份流程的前提下，以雲端取代實體磁帶。哪一種 Storage Gateway 類型最合適？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">FSx 檔案閘道</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">磁帶閘道（Tape Gateway）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">磁碟區閘道（Volume Gateway）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">S3 檔案閘道</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 17 題</p><p class="exp">磁帶閘道提供虛擬磁帶庫（VTL）介面，讓現有備份軟體照常寫入「磁帶」，實際資料存到 S3，並可封存到 S3 Glacier 類別，因此不需要改變備份流程。檔案閘道提供 NFS/SMB 檔案共享；磁碟區閘道提供 iSCSI 區塊磁碟區；FSx 檔案閘道用於存取 FSx for Windows。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>干擾項補充：Amazon FSx File Gateway 依 AWS 文件已不再開放新客戶。本題答案不受影響。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 17 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c305-d2" class="question">
+<p class="eyebrow">領域三・3.5 檔案服務與混合雲儲存：Amazon FSx、AWS Storage Gateway　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某工廠想保留地端應用程式透過 NFS／SMB 存取檔案的方式，但讓檔案實際儲存在 Amazon S3，地端只保留常用資料的快取。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Direct Connect</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon EFS</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Storage Gateway（Amazon S3 檔案閘道）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Snowball Edge</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 16 題</p><p class="exp">Storage Gateway 是混合雲儲存服務，其中 S3 檔案閘道讓地端應用以 NFS 或 SMB 存取檔案，檔案以物件形式儲存在 S3，並在地端快取常用資料。Snowball Edge 用於離線大量搬移資料；EFS 是雲端內的檔案系統；Direct Connect 是專線網路連線，不提供檔案存取介面。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>干擾項補充：AWS Snowball Edge 已停止接受新客戶（AWS 文件）。本題答案不受影響。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 16 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c306" class="concept">
+<p class="eyebrow">領域三・3.6　｜　相關題號 Q18</p>
+<h2>集中式備份：AWS Backup</h2>
+<ul class="pts">
+<li>以備份計畫統一管理 EBS、RDS、DynamoDB、EFS、FSx 等服務的備份排程與保存期限。</li>
+<li>對照干擾項：S3 版本控制只保護 S3；AWS Config 記錄資源組態變更。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q18</aside>
+</section>
+<section id="c306-d1" class="question">
+<p class="eyebrow">領域三・3.6 集中式備份：AWS Backup　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司想以一個集中式服務，用統一的備份計畫管理 EBS、RDS、DynamoDB 與 EFS 的備份與保存期限。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon S3 版本控制</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Config</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon CloudWatch</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Backup</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 18 題</p><p class="exp">AWS Backup 是集中式的全受管備份服務，可用備份計畫統一排程、保存與監控多項 AWS 服務（EBS、RDS、DynamoDB、EFS、FSx 等）的備份。S3 版本控制只保護 S3 物件；AWS Config 記錄資源組態；CloudWatch 用於監控指標與日誌。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 18 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c307" class="concept">
+<p class="eyebrow">領域三・3.7　｜　相關題號 Q21、Q22、Q23、Q37</p>
+<h2>Amazon RDS：引擎、Multi-AZ 與讀取複本</h2>
+<ul class="pts">
+<li>RDS 是受管關聯式資料庫：Aurora、MySQL、PostgreSQL、MariaDB、Oracle、SQL Server、Db2；MongoDB 不在其中（Q21）。</li>
+<li>用一張對照表區分：Multi-AZ（同步複寫、自動容錯移轉，目的是可用性）vs 讀取複本（非同步複寫、分擔讀取，目的是效能）。</li>
+<li>Q23 的補充見第六節：Multi-AZ「資料庫叢集」部署的備用執行個體可提供讀取，題庫解析以「傳統 Multi-AZ 執行個體部署」為前提。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q22／Q23。講解切入點：與 Q22 連續講，學生最常把兩者對調。</aside>
+</section>
+<section id="c307-d1" class="question">
+<p class="eyebrow">領域三・3.7 Amazon RDS：引擎、Multi-AZ 與讀取複本　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某新聞網站的 RDS 資料庫讀取請求遠多於寫入，主要執行個體 CPU 經常過高。哪一項做法最能分擔讀取負載？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">啟用 S3 Transfer Acceleration</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">縮短自動備份保留期間</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">建立 RDS 讀取複本，將讀取查詢導向複本</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">啟用 Multi-AZ 的備用執行個體來處理讀取</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 23 題</p><p class="exp">讀取複本以非同步複寫保有主要資料庫的副本，可承接唯讀查詢，分擔主要執行個體的負載。傳統 Multi-AZ（單一備用執行個體）的備用執行個體不提供讀取服務，只用於容錯移轉；Transfer Acceleration 與 S3 有關；備份保留期間與效能無關。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>題庫解析所說「備用執行個體不提供讀取」只適用於 Multi-AZ 執行個體部署。RDS 另有 Multi-AZ 資料庫叢集部署（MySQL、PostgreSQL），兩個備用執行個體都可處理讀取。就「最能分擔讀取負載」而言，C 仍是最佳答案，但不要把 D 記成絕對錯誤的敘述。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 23 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c307-d2" class="question">
+<p class="eyebrow">領域三・3.7 Amazon RDS：引擎、Multi-AZ 與讀取複本　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司的 RDS 資料庫必須在主要可用區域故障時自動容錯移轉，盡量減少停機時間。應啟用哪一項功能？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">手動快照</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">增加執行個體的 vCPU</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">讀取複本（Read Replica）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Multi-AZ 部署</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 22 題</p><p class="exp">RDS Multi-AZ 部署會在另一個可用區域維持同步複寫的備用執行個體，主要執行個體故障時自動容錯移轉，屬於高可用性功能。讀取複本以非同步複寫為主，主要用途是分擔讀取流量；快照用於備份還原，需手動處理；擴充 vCPU 只提升效能。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 22 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c308" class="concept">
+<p class="eyebrow">領域三・3.8　｜　相關題號 Q24、Q34</p>
+<h2>Amazon Aurora 與 Aurora Global Database</h2>
+<ul class="pts">
+<li>Aurora 與 MySQL、PostgreSQL 相容，儲存層在 3 個 AZ 保存 6 份副本，支援連續備份到 S3（Q24）。</li>
+<li>Aurora Global Database：跨區域複寫（通常低於 1 秒），次要區域提供低延遲讀取，區域性災難時可提升為主要（Q34）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q24／Q34</aside>
+</section>
+<section id="c308-d1" class="question">
+<p class="eyebrow">領域三・3.8 Amazon Aurora 與 Aurora Global Database　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某跨國電商使用 Aurora，需要讓其他區域的使用者以低延遲讀取資料，並在主要區域發生重大災難時，能快速將另一個區域提升為主要資料庫。應使用哪一項功能？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Aurora 單一可用區域部署</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">RDS 自動備份</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">ElastiCache for Memcached</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Aurora Global Database</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 34 題</p><p class="exp">Aurora Global Database 可將一個 Aurora 資料庫跨多個區域複寫（通常延遲在一秒內），讓次要區域提供低延遲讀取，並在區域性災難時將次要區域提升為主要，達到快速災難復原。自動備份還原速度較慢；單一 AZ 部署無法因應區域災難；Memcached 是快取。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 34 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c308-d2" class="question">
+<p class="eyebrow">領域三・3.8 Amazon Aurora 與 Aurora Global Database　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於 Amazon Aurora，下列敘述何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Aurora 與 MySQL 及 PostgreSQL 相容，將資料以 6 份副本儲存在 3 個可用區域</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Aurora 不支援自動備份</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Aurora 只能部署在地端資料中心</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Aurora 是 NoSQL 鍵值資料庫</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 24 題</p><p class="exp">Aurora 是 AWS 為雲端打造的關聯式資料庫，與 MySQL 與 PostgreSQL 相容，儲存層會在 3 個 AZ 中保存 6 份資料副本，提供高可用性與耐久性，並支援連續備份到 S3。它不是 NoSQL，也不在地端部署。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 24 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c309" class="concept">
+<p class="eyebrow">領域三・3.9　｜　相關題號 Q25、Q28、Q29、Q31、Q33、Q36</p>
+<h2>NoSQL 與專用資料庫</h2>
+<ul class="pts">
+<li>DynamoDB：鍵值與文件型 NoSQL。隨需容量模式依實際請求計費，適合流量不可預測（Q31）；DAX 是專屬記憶體快取，毫秒降到微秒（Q25）；全域資料表提供多區域可用（Q36）。</li>
+<li>以「既有技術 → AWS 對應」記憶：MongoDB → DocumentDB（Q29）；Cassandra → Keyspaces（Q33）；圖形關係 → Neptune；時間序列 → Timestream（Q28，另見第六節）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q25／Q33</aside>
+</section>
+<section id="c309-d1" class="question">
+<p class="eyebrow">領域三・3.9 NoSQL 與專用資料庫　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司在地端運行 Apache Cassandra 叢集，希望改用 AWS 上無伺服器、與 Cassandra 相容的受管服務。應選擇哪一項？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Aurora</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon Redshift</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon DocumentDB</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Keyspaces（for Apache Cassandra）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 33 題</p><p class="exp">Amazon Keyspaces 是可擴展、高可用、無伺服器並與 Apache Cassandra 相容的資料庫服務，可沿用 CQL 與既有 Cassandra 程式碼。DocumentDB 與 MongoDB 相容；Aurora 是關聯式資料庫；Redshift 是資料倉儲。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 33 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c309-d2" class="question">
+<p class="eyebrow">領域三・3.9 NoSQL 與專用資料庫　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某電商在大型促銷時，DynamoDB 的熱門商品讀取需要從毫秒降到微秒等級，且不想修改太多應用程式邏輯。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon RDS Multi-AZ</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Backup</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Redshift</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon DynamoDB Accelerator（DAX）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 25 題</p><p class="exp">DAX 是專為 DynamoDB 設計的全受管記憶體快取，可將讀取延遲從毫秒降至微秒，且與 DynamoDB API 相容，應用程式只需少量修改。Redshift 是資料倉儲；RDS Multi-AZ 用於關聯式資料庫的高可用性；AWS Backup 用於備份。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 25 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c310" class="concept">
+<p class="eyebrow">領域三・3.10　｜　相關題號 Q26、Q27</p>
+<h2>資料倉儲與記憶體快取：Amazon Redshift、Amazon ElastiCache</h2>
+<ul class="pts">
+<li>Redshift：PB 級資料倉儲，欄式儲存＋MPP，用於 OLAP 與 BI；RDS 用於 OLTP（Q26）。</li>
+<li>ElastiCache：記憶體快取，支援 Valkey、Redis OSS、Memcached，減輕關聯式資料庫負載（Q27）。與 DAX 的差別：DAX 只服務 DynamoDB。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q26／Q27</aside>
+</section>
+<section id="c310-d1" class="question">
+<p class="eyebrow">領域三・3.10 資料倉儲與記憶體快取：Amazon Redshift、Amazon ElastiCache　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某網站經常重複查詢相同的熱門資料，造成關聯式資料庫負擔過重。哪一項服務可作為記憶體內快取層來降低延遲並減輕資料庫負載？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon ElastiCache</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon Redshift</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon S3 Glacier</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Snowball Edge</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 27 題</p><p class="exp">ElastiCache 提供全受管的記憶體內快取（支援 Valkey、Redis OSS 與 Memcached），把常用查詢結果放在記憶體中，可大幅降低延遲並減輕後端資料庫負載。Glacier 是封存儲存；Snowball Edge 用於離線資料搬移；Redshift 是資料倉儲。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>干擾項補充：AWS Snowball Edge 已停止接受新客戶（AWS 文件）。本題答案不受影響。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 27 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c310-d2" class="question">
+<p class="eyebrow">領域三・3.10 資料倉儲與記憶體快取：Amazon Redshift、Amazon ElastiCache　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某企業要對多年累積的 PB 級銷售資料進行複雜的分析查詢與商業智慧報表。哪一項服務最適合作為資料倉儲？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon DynamoDB</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon RDS for MariaDB</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Redshift</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon ElastiCache</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 26 題</p><p class="exp">Redshift 是全受管的 PB 級資料倉儲，採欄式儲存與大規模平行處理（MPP），適合線上分析處理（OLAP）與 BI 報表。DynamoDB 適合高流量的鍵值存取；ElastiCache 是記憶體快取；RDS for MariaDB 適合線上交易處理（OLTP）。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 26 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c311" class="concept">
+<p class="eyebrow">領域三・3.11　｜　相關題號 Q30</p>
+<h2>資料庫遷移：AWS SCT 與 AWS DMS</h2>
+<ul class="pts">
+<li>同質遷移（如 MySQL → RDS for MySQL）：只需 DMS 搬資料。</li>
+<li>異質遷移（如 SQL Server → Aurora MySQL）：先以 AWS SCT 或 DMS Schema Conversion 轉換結構描述與預存程序，再以 DMS 搬資料。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q30</aside>
+</section>
+<section id="c311-d1" class="question">
+<p class="eyebrow">領域三・3.11 資料庫遷移：AWS SCT 與 AWS DMS　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">在異質資料庫遷移（例如從 SQL Server 到 Aurora MySQL）時，需要先把資料庫結構描述（schema）、預存程序等程式碼轉換為目標引擎的格式。應使用哪一項工具？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Schema Conversion Tool（AWS SCT）或 DMS Schema Conversion</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Config</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon CloudWatch</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Snowball Edge</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 30 題</p><p class="exp">異質遷移時，AWS SCT（或整合在 DMS 中的 DMS Schema Conversion）負責把來源資料庫的結構描述、檢視、預存程序與函式轉換成目標引擎的格式；之後再用 DMS 搬移資料。Snowball Edge 用於離線搬資料；CloudWatch 用於監控；AWS Config 用於追蹤資源組態。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 30 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c312" class="concept">
+<p class="eyebrow">領域三・3.12　｜　相關題號 Q56、Q57、Q58</p>
+<h2>Elastic Load Balancing：ALB、NLB、GWLB 與健康檢查</h2>
+<ul class="pts">
+<li>ALB：第 7 層，依路徑、主機名稱、標頭路由（Q56）；NLB：第 4 層，TCP／UDP 超高效能；GWLB：第 3 層，部署第三方防火牆與入侵偵測設備（Q57）。</li>
+<li>健康檢查失敗的目標不再接收流量，恢復後重新加入；搭配 Auto Scaling 的 ELB 健康檢查時，不健康執行個體會被替換（Q58）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q56／Q57</aside>
+</section>
+<section id="c312-d1" class="question">
+<p class="eyebrow">領域三・3.12 Elastic Load Balancing：ALB、NLB、GWLB 與健康檢查　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司要在 VPC 中以透明方式部署並擴展第三方防火牆與入侵偵測虛擬設備，讓所有流量都先經過這些設備檢查。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Global Accelerator</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Application Load Balancer</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Route 53</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Gateway Load Balancer</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 57 題</p><p class="exp">Gateway Load Balancer 運作於第 3 層，專門用來部署、擴展與管理第三方虛擬設備（防火牆、入侵偵測與防禦系統等），以透明方式讓流量經過檢查。ALB 用於 HTTP 路由；Route 53 是 DNS；Global Accelerator 透過 AWS 全球網路改善應用程式的可用性與效能。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 57 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c312-d2" class="question">
+<p class="eyebrow">領域三・3.12 Elastic Load Balancing：ALB、NLB、GWLB 與健康檢查　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某網站需要依 URL 路徑（例如 /api 與 /images）把 HTTP/HTTPS 請求導向不同的目標群組。應使用哪一種負載平衡器？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Network Load Balancer</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Gateway Load Balancer</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Route 53</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Application Load Balancer</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 56 題</p><p class="exp">ALB 運作於第 7 層（應用層），可依 URL 路徑、主機名稱、HTTP 標頭等內容進行路由，適合 HTTP/HTTPS 與微服務架構。NLB 運作於第 4 層，處理 TCP/UDP 的超高效能流量；GWLB 用於部署第三方虛擬網路設備；Route 53 是 DNS 服務。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 56 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c313" class="concept">
+<p class="eyebrow">領域三・3.13　｜　相關題號 Q63、Q64、Q65、Q66、Q67、Q70</p>
+<h2>Amazon EC2 Auto Scaling</h2>
+<ul class="pts">
+<li>最小、所需、最大容量：群組持續維持「所需容量」，執行個體被終止就補回（Q63）。</li>
+<li>啟動範本定義 AMI、執行個體類型、安全群組、金鑰對（Q64）。</li>
+<li>擴展政策：目標追蹤（像恆溫器，Q65）、預測擴展（機器學習分析歷史週期，事前擴充，Q66）、排程擴展、簡單／步進擴展。</li>
+<li>暖機時間與冷卻時間避免重複擴展（Q70）；成本效益在於避免離峰閒置（Q67）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q63／Q66</aside>
+</section>
+<section id="c313-d1" class="question">
+<p class="eyebrow">領域三・3.13 Amazon EC2 Auto Scaling　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某電商的流量每天、每週都呈現規律的週期變化。團隊希望 Auto Scaling 以機器學習分析歷史資料，在流量上升「之前」先擴充容量。應使用哪一種擴展方式？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">手動擴展</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">預測擴展（Predictive scaling）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">垂直擴展</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">簡單擴展（Simple scaling）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 66 題</p><p class="exp">預測擴展會以機器學習分析歷史負載（例如過去 14 天的 CloudWatch 資料），預測每日與每週的流量週期，並在需求出現前預先啟動執行個體，適合規律週期性流量。簡單擴展是在警示觸發後才調整；手動擴展需人工；垂直擴展是換大台機器。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 66 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c313-d2" class="question">
+<p class="eyebrow">領域三・3.13 Amazon EC2 Auto Scaling　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某 Auto Scaling 群組設定為最小 2、所需 4、最大 8。若其中 1 台執行個體因健康檢查失敗被終止，Auto Scaling 會如何處理？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">啟動 1 台新的執行個體，使數量回到所需容量 4 台</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">維持 3 台執行個體，直到管理員手動處理</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">縮減到最小容量 2 台</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">立即擴展到最大容量 8 台</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 63 題</p><p class="exp">Auto Scaling 群組會持續維持「所需容量」。當執行個體不健康而被終止，群組會自動啟動新的執行個體補回所需數量（4 台）。最小與最大容量是擴展政策調整時的下限與上限，不會因單一執行個體故障而跳到上下限。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 63 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c314" class="concept">
+<p class="eyebrow">領域三・3.14　｜　相關題號 Q59、Q60、Q61、Q62、Q69、Q71</p>
+<h2>監控與稽核：Amazon CloudWatch 與 AWS CloudTrail</h2>
+<ul class="pts">
+<li>一句話分辨：CloudWatch 看「資源表現如何」（指標、日誌、警示、儀表板）；CloudTrail 看「誰在何時做了什麼」（API 呼叫紀錄，Q62）。</li>
+<li>CloudWatch 功能：指標與警示（Q59）；警示動作發佈到 SNS 寄信（Q60）；CloudWatch Logs 集中日誌並以指標篩選器轉為警示（Q61）；跨區域儀表板（Q69）。</li>
+<li>自動修復：系統狀態檢查失敗的警示可觸發 EC2 recover 動作，搭配 SNS 通知值班人員（Q71）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q60／Q62</aside>
+</section>
+<section id="c314-d1" class="question">
+<p class="eyebrow">領域三・3.14 監控與稽核：Amazon CloudWatch 與 AWS CloudTrail　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">資安人員想調查「是誰在昨天下午刪除了某個 S3 儲存貯體」。應優先查詢哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon CloudWatch 指標</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Elastic Load Balancing</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS CloudTrail</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Trusted Advisor</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 62 題</p><p class="exp">CloudTrail 記錄帳戶中的 API 呼叫與管理活動，包括呼叫者身分、時間、來源 IP 與請求參數，適合回答「誰、何時、做了什麼」的稽核問題。CloudWatch 指標著重資源效能；Trusted Advisor 提供最佳實務建議；ELB 負責分配流量。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 62 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c314-d2" class="question">
+<p class="eyebrow">領域三・3.14 監控與稽核：Amazon CloudWatch 與 AWS CloudTrail　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某管理員希望 EC2 執行個體的 CPU 使用率連續 10 分鐘超過 80% 時，自動寄送電子郵件通知。最合適的做法是？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">使用 AWS Artifact 下載 CPU 報表</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在 S3 生命週期規則中設定 CPU 門檻</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">在 CloudTrail 中搜尋 CPU 使用率</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">建立 CloudWatch 警示，動作設為發佈到訂閱該電子郵件的 Amazon SNS 主題</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 60 題</p><p class="exp">CloudWatch 警示可監控指標，在設定的期間內超過門檻時進入 ALARM 狀態，並觸發動作，例如發佈到 SNS 主題寄送電子郵件或簡訊、執行 Auto Scaling 政策或 EC2 動作。CloudTrail 不記錄效能指標；Artifact 與 S3 生命週期都與監控無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 60 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c315" class="concept">
+<p class="eyebrow">領域三・3.15　｜　相關題號 Q68、Q83</p>
+<h2>事件驅動與工作流程：Amazon EventBridge、AWS Step Functions</h2>
+<ul class="pts">
+<li>EventBridge：事件匯流排，以規則比對 AWS 服務事件（例如 EC2 狀態變更）並路由到 Lambda、SNS、SQS（Q68）。</li>
+<li>Step Functions：以狀態機協調多步驟流程，內建重試、錯誤分支與平行處理（Q83）。</li>
+<li>三者對照：SQS 是「排隊」，EventBridge 是「轉送事件」，Step Functions 是「指揮整條流程」。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q83</aside>
+</section>
+<section id="c315-d1" class="question">
+<p class="eyebrow">領域三・3.15 事件驅動與工作流程：Amazon EventBridge、AWS Step Functions　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某訂單處理流程包含「驗證付款 → 扣庫存 → 出貨 → 通知」多個步驟，需要以視覺化方式協調多個 Lambda 函式，並處理重試與錯誤分支。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon SQS</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon CloudFront</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Step Functions</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Glue Data Catalog</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 83 題</p><p class="exp">AWS Step Functions 是視覺化工作流程服務，可用狀態機協調多個 AWS 服務與 Lambda 函式，內建重試、錯誤處理、平行與分支邏輯。SQS 是訊息佇列，可解耦但不負責整體流程協調；CloudFront 是 CDN；Glue Data Catalog 是中繼資料目錄。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 83 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c316" class="concept">
+<p class="eyebrow">領域三・3.16　｜　相關題號 Q52、Q80</p>
+<h2>無伺服器與容器：API Gateway＋Lambda＋DynamoDB、AWS Fargate</h2>
+<ul class="pts">
+<li>典型無伺服器 REST API：API Gateway 接請求、Lambda 執行邏輯、DynamoDB 存資料，依用量計費、自動擴展（Q52）。</li>
+<li>Fargate：容器的無伺服器運算引擎，可搭配 ECS 或 EKS，不管理 EC2（Q80）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q52／Q80</aside>
+</section>
+<section id="c316-d1" class="question">
+<p class="eyebrow">領域三・3.16 無伺服器與容器：API Gateway＋Lambda＋DynamoDB、AWS Fargate　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊想執行 Docker 容器，但不想管理 EC2 執行個體或叢集的伺服器容量。應選擇哪一種方式？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">使用 AWS Snowball Edge 執行容器</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在 EC2 上自行安裝 Docker 並手動排程</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">在 Amazon ECS 上使用 AWS Fargate</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">使用 Amazon S3 執行容器</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 80 題</p><p class="exp">AWS Fargate 是容器的無伺服器運算引擎，可搭配 Amazon ECS 或 Amazon EKS，客戶只需定義容器的 CPU 與記憶體，不必管理伺服器。在 EC2 上自建需要管理執行個體；S3 是儲存服務，無法執行容器；Snowball Edge 主要用於資料搬移與邊緣運算，不符合題意。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 80 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c316-d2" class="question">
+<p class="eyebrow">領域三・3.16 無伺服器與容器：API Gateway＋Lambda＋DynamoDB、AWS Fargate　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某新創公司想建立一個 REST API 後端，不管理任何伺服器，依請求量自動擴展並按實際使用付費。下列哪一個組合最合適？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Redshift ＋ AWS Snowball Edge</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Storage Gateway ＋ Amazon EBS</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon API Gateway ＋ AWS Lambda ＋ Amazon DynamoDB</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">EC2 ＋ 自建 MySQL ＋ 手動擴展</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 52 題</p><p class="exp">API Gateway 負責接收與管理 API 請求，Lambda 執行商業邏輯，DynamoDB 儲存資料，三者都是無伺服器服務，會隨請求自動擴展並按用量計費，是常見的無伺服器 REST API 架構。EC2 與自建 MySQL 需要管理伺服器；其他組合與 API 後端無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 52 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c317" class="concept">
+<p class="eyebrow">領域三・3.17　｜　相關題號 Q81、Q82</p>
+<h2>存取 AWS 與開發者工具</h2>
+<ul class="pts">
+<li>存取方式：管理主控台、AWS CLI、AWS SDK、基礎設施即程式碼（CloudFormation）；客戶無法登入 AWS 資料中心的實體主機（Q81）。</li>
+<li>CI/CD：CodePipeline 串接流程，CodeBuild 建置，CodeDeploy 部署（Q82）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q81</aside>
+</section>
+<section id="c317-d1" class="question">
+<p class="eyebrow">領域三・3.17 存取 AWS 與開發者工具　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪一種方式「不是」存取與管理 AWS 服務的方法？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">直接以 SSH 登入 AWS 資料中心的實體主機</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS 管理主控台</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS 軟體開發套件（AWS SDK）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS 命令列介面（AWS CLI）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 81 題</p><p class="exp">客戶可透過管理主控台（圖形介面）、AWS CLI（命令列）、AWS SDK（程式語言）與基礎設施即程式碼工具（如 CloudFormation）存取 AWS 服務。客戶無法直接登入 AWS 資料中心的實體主機，那是 AWS 的責任範圍。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 81 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c318" class="concept">
+<p class="eyebrow">領域三・3.18　｜　相關題號 Q50、Q99</p>
+<h2>內容傳遞與混合連線：Amazon CloudFront、AWS Direct Connect</h2>
+<ul class="pts">
+<li>CloudFront：在邊緣節點快取，同時降低延遲與來源負載（Q50）。</li>
+<li>Direct Connect：專用實體線路，不經公共網際網路，頻寬穩定；Site-to-Site VPN 走網際網路加密通道，建置快但效能受網路影響（Q99）。可連結 A1 的 3.6 混合連線。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q99</aside>
+</section>
+<section id="c318-d1" class="question">
+<p class="eyebrow">領域三・3.18 內容傳遞與混合連線：Amazon CloudFront、AWS Direct Connect　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司需要從地端資料中心到 AWS 建立私有、穩定且頻寬一致的專用網路連線，不經過公共網際網路。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Route 53</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Site-to-Site VPN</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon CloudFront</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Direct Connect</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">D</p><p class="src">出處：題庫 A2 第 99 題</p><p class="exp">Direct Connect 透過專用的實體網路連線，把地端連到 AWS，不經過公共網際網路，提供一致的頻寬與較低的延遲。Site-to-Site VPN 是透過網際網路建立加密通道，設定快速但效能受網際網路影響；CloudFront 是 CDN；Route 53 是 DNS。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 99 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c319" class="concept">
+<p class="eyebrow">領域三・3.19　｜　相關題號 Q73、Q74、Q75、Q76</p>
+<h2>AI／ML 服務</h2>
+<ul class="pts">
+<li>依「輸入 → 輸出」記憶：語音 → 文字 Transcribe；文字 → 語音 Polly；文字 → 情緒與實體 Comprehend；影像 → 標籤 Rekognition；掃描文件 → 文字表格 Textract。</li>
+<li>自建模型用 Amazon SageMaker AI（2024 年底由 Amazon SageMaker 更名，Q73）；使用多家基礎模型打造生成式 AI 用 Amazon Bedrock（Q74）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q75／Q76</aside>
+</section>
+<section id="c319-d1" class="question">
+<p class="eyebrow">領域三・3.19 AI／ML 服務　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某語言學習 App 需要：①把老師的錄音轉成逐字稿；②把文字課文朗讀成自然語音。下列哪兩項服務最合適？（選擇兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Neptune</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon Transcribe</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Rekognition</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Polly</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">Amazon Athena</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B、D</p><p class="src">出處：題庫 A2 第 76 題</p><p class="exp">Amazon Transcribe 是自動語音辨識（語音轉文字）服務；Amazon Polly 是文字轉語音服務，可產生自然語音。Rekognition 分析影像；Athena 是互動式查詢服務；Neptune 是圖形資料庫。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 76 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c319-d2" class="question">
+<p class="eyebrow">領域三・3.19 AI／ML 服務　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某客服中心想自動分析大量顧客留言，判斷情緒是正面或負面，並擷取其中提到的產品名稱。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Comprehend</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon Polly</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Rekognition</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Textract</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 75 題</p><p class="exp">Amazon Comprehend 是自然語言處理（NLP）服務，可分析文字的情緒、關鍵片語、實體（如產品、人名、地點）與語言。Polly 將文字轉為語音；Rekognition 分析影像；Textract 從掃描文件擷取文字與表格。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 75 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c320" class="concept">
+<p class="eyebrow">領域三・3.20　｜　相關題號 Q77、Q78、Q79、Q84</p>
+<h2>資料分析與商業應用服務</h2>
+<ul class="pts">
+<li>Kinesis Data Streams：即時串流資料（Q77）；QuickSight：BI 儀表板（Q78）；EMR：Spark、Hadoop 大數據（Q79）；另可補 Athena（以 SQL 查 S3）與 Glue（ETL），兩者在本題庫以干擾項出現。</li>
+<li>Amazon Connect：雲端客服中心（Q84）。名稱陷阱：Direct Connect 是網路專線。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q77／Q84</aside>
+</section>
+<section id="c320-d1" class="question">
+<p class="eyebrow">領域三・3.20 資料分析與商業應用服務　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某企業想快速建立雲端客服中心，支援語音與聊天，依使用量付費、不需購買電話交換設備。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon SES</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon WorkSpaces</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Connect</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Direct Connect</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 84 題</p><p class="exp">Amazon Connect 是全雲端的客服中心服務，可快速設定語音與聊天客服，依使用量計費，不需要地端電話設備。SES 用於大量寄送電子郵件；WorkSpaces 提供雲端虛擬桌面；Direct Connect 是地端到 AWS 的專線連線（名稱相近但用途完全不同）。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 84 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c320-d2" class="question">
+<p class="eyebrow">領域三・3.20 資料分析與商業應用服務　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某物流公司需要即時收集並處理數千輛貨車每秒傳回的 GPS 串流資料。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Lightsail</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon Kinesis Data Streams</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon S3 Glacier</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 77 題</p><p class="exp">Amazon Kinesis Data Streams 可大規模即時擷取與處理串流資料，例如 GPS、點擊串流與 IoT 感測資料。Glacier 用於封存；Artifact 提供合規文件；Lightsail 是簡化的虛擬私人伺服器服務。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 77 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d4" class="divider">
+<p class="eyebrow">領域四</p>
+<p class="dnum">04</p>
+<h1>計費、定價與支援</h1>
+<p class="dstat">本題庫 9 題　｜　官方權重 12%</p>
+<ul class="dlist">
+<li>4.1　定價模型：Savings Plans 與 RDS 計費因素</li>
+<li>4.2　成本管理工具：AWS Budgets、AWS Cost Explorer、AWS Compute Optimizer</li>
+<li>4.3　AWS Trusted Advisor</li>
+<li>4.4　AWS Support 方案與外部協助資源</li>
+</ul>
+<aside>領域四共 4 個概念。</aside>
+</section>
+<section id="c401" class="concept">
+<p class="eyebrow">領域四・4.1　｜　相關題號 Q35、Q96</p>
+<h2>定價模型：Savings Plans 與 RDS 計費因素</h2>
+<ul class="pts">
+<li>Compute Savings Plans：1 年或 3 年承諾每小時運算支出，折扣可套用到不同執行個體系列、區域、作業系統，以及 Fargate、Lambda（Q96）。可與 A1 的 Reserved Instances（4.1）對照。</li>
+<li>RDS 費用因素：執行個體類別與時數、引擎與授權、儲存與 I/O、Multi-AZ（多一個備用執行個體）、備份儲存、資料傳出（Q35）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q96／Q35</aside>
+</section>
+<section id="c401-d1" class="question">
+<p class="eyebrow">領域四・4.1 定價模型：Savings Plans 與 RDS 計費因素　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司承諾未來 3 年每小時固定使用一定金額的運算資源，並希望折扣能彈性套用到不同執行個體系列、區域，甚至 Fargate 與 Lambda。應選擇哪一種方案？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Compute Savings Plans</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">專用主機隨需計價</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Spot 執行個體</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">隨需執行個體</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 96 題</p><p class="exp">Compute Savings Plans 以 1 年或 3 年承諾每小時的運算支出金額換取折扣，彈性最高，可自動套用到不同的 EC2 執行個體系列、大小、區域、作業系統，以及 Fargate 與 Lambda。Spot 可能被中斷；隨需沒有折扣；專用主機以隨需計價時也沒有承諾折扣。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 96 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c401-d2" class="question">
+<p class="eyebrow">領域四・4.1 定價模型：Savings Plans 與 RDS 計費因素　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪兩項會影響 Amazon RDS 的費用？（選擇兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">是否啟用 Multi-AZ 部署</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">資料庫執行個體類別與執行時數</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">應用程式使用的程式語言</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">資料表的欄位名稱長度</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">資料庫使用者帳號的數量</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、B</p><p class="src">出處：題庫 A2 第 35 題</p><p class="exp">RDS 費用主要取決於執行個體類別與時數、資料庫引擎與授權、儲存容量與 I/O、是否啟用 Multi-AZ（會多一個備用執行個體）、備份儲存與資料傳出量。欄位名稱、帳號數量與程式語言不影響 RDS 計費。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 35 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c402" class="concept">
+<p class="eyebrow">領域四・4.2　｜　相關題號 Q72、Q94、Q95</p>
+<h2>成本管理工具：AWS Budgets、AWS Cost Explorer、AWS Compute Optimizer</h2>
+<ul class="pts">
+<li>依時間軸分工：部署前估算用 Pricing Calculator；事後分析歷史與預測用 Cost Explorer（Q95）；超過門檻時提醒用 Budgets（Q94）；依使用率給規格建議用 Compute Optimizer（Q72）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q94／Q95</aside>
+</section>
+<section id="c402-d1" class="question">
+<p class="eyebrow">領域四・4.2 成本管理工具：AWS Budgets、AWS Cost Explorer、AWS Compute Optimizer　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某財務人員想以圖表分析過去 12 個月各服務的費用趨勢，並預測未來的支出。應使用哪一項工具？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Cost Explorer</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Pricing Calculator</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Macie</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 A2 第 95 題</p><p class="exp">Cost Explorer 可視覺化分析過去的成本與用量（依服務、帳戶、標籤等分組），並提供未來支出預測。Pricing Calculator 是在部署前估算新架構的費用，不分析歷史帳單；Artifact 與 Macie 與成本分析無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 95 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c402-d2" class="question">
+<p class="eyebrow">領域四・4.2 成本管理工具：AWS Budgets、AWS Cost Explorer、AWS Compute Optimizer　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某部門主管希望當本月 AWS 實際或預測費用超過新台幣 3 萬元時，收到電子郵件提醒。應使用哪一項服務？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS CloudTrail</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Budgets</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Inspector</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 A2 第 94 題</p><p class="exp">AWS Budgets 可設定自訂的成本或用量預算，當實際或預測金額超過門檻時，以電子郵件或 SNS 發送提醒，也能設定預算動作。Artifact 提供合規文件；Inspector 掃描弱點；CloudTrail 記錄 API 呼叫。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 94 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c403" class="concept">
+<p class="eyebrow">領域四・4.3　｜　相關題號 Q45、Q46</p>
+<h2>AWS Trusted Advisor</h2>
+<ul class="pts">
+<li>官方檢查類別：成本最佳化、效能、安全性、容錯能力、服務配額、卓越營運（Q45 題幹多列了「永續性」，見第六節）。</li>
+<li>常見建議：低使用率 EC2、安全群組對所有 IP 開放特定連接埠、root 未啟用 MFA、接近服務配額（Q46）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q46</aside>
+</section>
+<section id="c403-d1" class="question">
+<p class="eyebrow">領域四・4.3 AWS Trusted Advisor　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪兩項是 Trusted Advisor 可能提出的建議範例？（選擇兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">自動翻譯網站內容</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">有安全群組對所有 IP 開放特定連接埠</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">預測下一季的公司營收</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">有使用率很低的 EC2 執行個體可以縮減或關閉</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">自動撰寫應用程式的單元測試</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B、D</p><p class="src">出處：題庫 A2 第 46 題</p><p class="exp">Trusted Advisor 會檢查如低使用率 EC2 執行個體（成本最佳化）、安全群組無限制存取特定連接埠（安全性）、接近服務配額上限、未啟用 MFA 的根使用者等。撰寫測試、翻譯內容與營收預測都不是 Trusted Advisor 的功能。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 46 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c404" class="concept">
+<p class="eyebrow">領域四・4.4　｜　相關題號 Q91、Q92</p>
+<h2>AWS Support 方案與外部協助資源</h2>
+<ul class="pts">
+<li>依 AWS 現行文件，方案為 Basic、Business Support+、Enterprise Support、Unified Operations；指定 TAM 從 Enterprise Support 開始（Q91）。Developer、Business、Enterprise On-Ramp 將於 2027 年 1 月 1 日終止（同 A1 第六節）。</li>
+<li>遷移與導入的外部協助：AWS Professional Services、AWS Partner Network 中的 Services Partners（Q92）；另可補 AWS Marketplace（A1 4.5）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q91</aside>
+</section>
+<section id="c404-d1" class="question">
+<p class="eyebrow">領域四・4.4 AWS Support 方案與外部協助資源　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">哪個現行 AWS 支援方案是提供指定 TAM 的最低階方案？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Basic</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Enterprise</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Business Support+</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Unified Operations</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 A2 第 91 題</p><p class="exp">Enterprise Support 提供指定 TAM；Unified Operations 為更高階方案，Basic 與 Business Support+ 不提供指定 TAM。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>答案與 AWS 現行文件一致：Basic 與 Business Support+ 不含指定 TAM，Enterprise Support 與 Unified Operations 含指定 TAM。Developer、Business、Enterprise On-Ramp 等舊方案將於 2027 年 1 月 1 日終止，考題可能出現新舊任一名稱。開課前請再核對官方頁面。</p></div>
+</div>
+</div>
+<aside>本題為題庫 A2 第 91 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="flags" class="accent">
+<p class="eyebrow">講師註記總覽</p>
+<h2>8 題附講師註記，沒有一題需要改答案</h2>
+<table class="t">
+<tr><th>題號</th><th>狀況</th><th>作答</th><th>教學處理</th></tr>
+<tr><td>Q6</td><td>S3 新增帳戶區域命名空間（2026-03）</td><td>B</td><td>預設仍是全域唯一，補充新選項</td></tr>
+<tr><td>Q23</td><td>Multi-AZ 有執行個體與資料庫叢集兩種</td><td>C</td><td>分開說明兩種部署型態</td></tr>
+<tr><td>Q28</td><td>Timestream for LiveAnalytics 停收新客戶</td><td>C</td><td>補充 Timestream for InfluxDB</td></tr>
+<tr><td>Q45</td><td>Trusted Advisor 沒有「永續性」類別</td><td>A</td><td>以官方六個類別為準</td></tr>
+<tr><td>Q91</td><td>Support 方案改版中</td><td>B</td><td>新舊方案名稱對照</td></tr>
+<tr><td>Q16、Q17、Q27</td><td>干擾項服務已停收新客戶</td><td>依題庫</td><td>學生問起再說明</td></tr>
+</table>
+<p class="foot">查證來源見互動講義「補充範圍與來源」頁。</p>
+<aside>此頁會顯示題號，建議在全部示範題講解完後再播放。</aside>
+</section>
+<section id="gaps" class="concept">
+<p class="eyebrow">題庫未涵蓋的範圍</p>
+<h2>考前還要補的主題</h2>
+<ul class="pts">
+<li>網路：VPC、子網路、安全群組與 NACL、Route 53（A2 幾乎沒有，A1 已完整涵蓋，可直接引用 A1 3.4–3.8）。</li>
+<li>身分與存取：IAM 使用者、群組、角色、政策、root 使用者與 MFA、IAM Identity Center、Organizations 與 SCP（A2 完全沒有，A1 2.2–2.5 涵蓋）。</li>
+<li>安全：Amazon Inspector、Amazon Macie、AWS Secrets Manager、AWS Security Hub（A2 只以干擾項或解析出現）。</li>
+<li>運算：EC2 執行個體家族與購買選項（On-Demand、Reserved、Spot、Dedicated），A1 已涵蓋。</li>
+<li>計費：AWS Pricing Calculator、AWS Organizations 合併帳單、AWS Free Tier、成本分配標籤。</li>
+<li>其他：AWS Global Infrastructure（Region、AZ、Edge）、Amazon EFS 細節、Amazon Athena、AWS Glue、Amazon SNS（多以干擾項或解析出現）。</li>
+</ul>
+<aside>依考試指南列出，屬教材規劃建議，並非題庫內容。</aside>
+</section>
+</div>
+<div id="notes" hidden></div>
+<div id="ui">
+  <a href="../">← 回互動講義</a>
+  <button id="prev" type="button" aria-label="上一步">◀</button>
+  <button id="next" type="button" aria-label="下一步">▶</button>
+  <span id="count"></span>
+  <select id="jump" aria-label="跳到段落"></select>
+  <span class="sp"></span>
+  <span>← → 切換・空白鍵顯示答案・N 講者備註・F 全螢幕</span>
+  <button id="nbtn" type="button">備註</button>
+  <button id="fbtn" type="button">全螢幕</button>
+</div>
+<script>
+const SECTIONS=[{"start": "cover", "description": "開場：課程地圖與題庫分布"}, {"start": "d1", "description": "領域一 雲端概念"}, {"start": "d2", "description": "領域二 安全與合規"}, {"start": "d3", "description": "領域三 雲端技術與服務"}, {"start": "d4", "description": "領域四 計費、定價與支援"}, {"start": "flags", "description": "收尾：講師註記總覽與題庫未涵蓋的範圍"}];
+const S=[...document.querySelectorAll('#stage>section')];
+const stage=document.getElementById('stage');
+let i=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s}) translate(-50%,-50%)`;}
+// shrink text on slides whose content would overflow the 1920x1080 frame
+function fitSlide(sec){if(sec.dataset.fit)return;sec.dataset.fit=1;for(const c of ['dense','denser','densest']){if(sec.scrollHeight<=sec.clientHeight+2)break;sec.classList.add(c);}}
+function frags(){return [...S[i].querySelectorAll('.fragment')];}
+function show(n,fromEnd){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('cur',k===i));
+  fitSlide(S[i]);
+  frags().forEach(f=>f.classList.toggle('visible',!!fromEnd));
+  document.getElementById('count').textContent=`${i+1} / ${S.length}`;
+  document.getElementById('prog').style.width=((i+1)/S.length*100)+'%';
+  history.replaceState(null,'','#/'+S[i].id);
+  const a=S[i].querySelector('aside');const nb=document.getElementById('notes');nb.innerHTML=a?'<b>講者備註</b><br>'+a.innerHTML:'（本頁無備註）';
+  let sec=0;SECTIONS.forEach((x,k)=>{const at=S.findIndex(s=>s.id===x.start);if(at<=i)sec=k});document.getElementById('jump').value=sec;
+  hint();
+}
+function hint(){S.forEach(s=>s.querySelector('.hint-adv')?.remove());const f=frags();if(f.length&&f.some(x=>!x.classList.contains('visible'))){const h=document.createElement('div');h.className='hint-adv';h.textContent='按一下顯示答案 ▸';S[i].appendChild(h);}}
+function next(){const f=frags().find(x=>!x.classList.contains('visible'));if(f){f.classList.add('visible');hint();}else if(i<S.length-1)show(i+1);}
+function prev(){const v=frags().filter(x=>x.classList.contains('visible'));if(v.length){v[v.length-1].classList.remove('visible');hint();}else if(i>0)show(i-1,true);}
+document.getElementById('jump').innerHTML=SECTIONS.map((x,k)=>`<option value="${k}">${x.description}</option>`).join('');
+document.getElementById('jump').onchange=e=>show(S.findIndex(s=>s.id===SECTIONS[+e.target.value].start));
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+const toggleNotes=()=>{const n=document.getElementById('notes');n.hidden=!n.hidden};
+const fs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+document.getElementById('nbtn').onclick=toggleNotes;document.getElementById('fbtn').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();else if(e.key==='f'||e.key==='F')fs();});
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();(e.clientX<r.left+r.width*0.25)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null});
+addEventListener('resize',fit);fit();
+const start=location.hash.match(/^#\/(.+)/);show(start?Math.max(0,S.findIndex(s=>s.id===start[1])):0);
+</script>
+</body>
+</html>
