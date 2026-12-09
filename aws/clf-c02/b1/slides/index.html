@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWS CLF-C02 考前衝刺：題庫 B1 概念精講（投影片）｜QQ 老師教學分享區</title>
+<meta name="description" content="CLF-C02 題庫 B1 教學投影片：106 張，四大領域 40 個概念與 58 題示範題；示範題作答前不顯示題號，按一下才顯示答案與出處。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0B1324;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0}
+#stage>section{position:absolute;inset:0;width:1920px;height:1080px;box-sizing:border-box;display:none;overflow:hidden}
+#stage>section.cur{display:flex}
+#stage>section aside{display:none}
+:root{--navy:#15233F;--paper:#F6F4EE;--card:#FDFCF9;--line:#DDD8CB;--ink:#3B4556;--accent:#A84A14;--glow:#F2A65E;--note:#FBE3C4;--noteink:#3A2A1A;--notehead:#8A3B0E;}
+section{padding:128px;background:var(--paper);color:var(--navy);font-family:'Noto Sans TC',Arial,sans-serif;display:flex;flex-direction:column;}
+section p,section li,section td,section th{font-family:'Noto Sans TC',Arial,sans-serif;}
+.eyebrow{font-size:24px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin:0 0 12px;line-height:1.4;}
+h2{font-size:56px;font-weight:900;line-height:1.2;margin:0 0 36px;color:var(--navy);}
+.lead{font-size:30px;line-height:1.5;color:var(--ink);margin:0 0 28px;}
+.foot{font-size:24px;line-height:1.5;color:var(--ink);margin:24px 0 0;}
+.cols{display:flex;gap:64px;flex:1;align-items:flex-start;}
+.pts{flex:1;margin:0;padding-left:36px;}
+.pts li{font-size:30px;line-height:1.5;margin:0 0 20px;color:var(--navy);}
+.side{width:520px;background:var(--card);border:2px solid var(--line);border-left:8px solid var(--accent);border-radius:12px;padding:36px 40px;}
+.side h3{font-size:24px;font-weight:700;color:var(--accent);margin:0 0 6px;}
+.side p{font-size:26px;line-height:1.45;margin:0 0 24px;color:var(--navy);}
+.t{width:100%;border-collapse:collapse;}
+.t th{font-size:24px;font-weight:700;text-align:left;color:var(--paper);background:var(--navy);padding:14px 20px;}
+.t td{font-size:26px;line-height:1.4;padding:14px 20px;border-bottom:2px solid var(--line);color:var(--navy);background:var(--card);vertical-align:top;}
+/* question */
+.qhead{display:flex;align-items:center;gap:20px;margin:0 0 24px;}
+.qhead .qnum{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700;margin:0 12px 0 0;}
+.tag{font-size:24px;margin:0;padding:4px 18px;border:2px solid var(--navy);border-radius:999px;line-height:1.4;}
+.tag.flag{background:var(--note);border-color:var(--notehead);color:var(--notehead);font-weight:700;}
+.qwrap{display:flex;gap:56px;flex:1;align-items:flex-start;}
+.qleft{flex:1;}
+.stem{font-size:30px;line-height:1.5;margin:0 0 24px;color:var(--navy);}
+.opt{display:flex;gap:20px;align-items:flex-start;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 22px;margin:0 0 12px;}
+.opt .ol{font-family:'Space Grotesk',Arial,sans-serif;font-weight:700;font-size:26px;margin:0;width:28px;line-height:1.45;color:var(--accent);}
+.opt .ot{font-size:26px;line-height:1.45;margin:0;flex:1;color:var(--navy);}
+.qright{width:600px;display:flex;flex-direction:column;gap:20px;}
+.ans{background:var(--navy);border-radius:16px;padding:28px 36px;}
+.ans h3{font-size:24px;font-weight:700;color:var(--glow);margin:0;}
+.ans .big{font-family:'Space Grotesk',Arial,sans-serif;font-size:56px;font-weight:700;color:var(--glow);margin:0 0 8px;line-height:1.2;}
+.ans .exp{font-size:24px;line-height:1.55;color:#DCE3EE;margin:0;}
+.note{background:var(--note);border-radius:16px;padding:22px 32px;border-left:8px solid var(--notehead);}
+.note h3{font-size:24px;font-weight:700;color:var(--notehead);margin:0 0 6px;}
+.note p{font-size:24px;line-height:1.5;color:var(--noteink);margin:0;}
+.fragment{opacity:0;transition:opacity .3s;}
+.fragment.visible{opacity:1;}
+/* divider & cover */
+.divider,.cover{background:var(--navy);color:var(--paper);}
+.divider .eyebrow,.cover .eyebrow{color:var(--glow);}
+.dnum{font-family:'Space Grotesk',Arial,sans-serif;font-size:160px;font-weight:700;color:var(--glow);margin:0;line-height:1;}
+.divider h1{font-size:72px;font-weight:900;margin:12px 0 16px;color:var(--paper);line-height:1.2;}
+.dstat{font-size:30px;color:#BFCBDD;margin:0 0 32px;}
+.dlist{columns:2;column-gap:64px;margin:0;padding-left:32px;}
+.dlist li{font-size:26px;line-height:1.5;color:var(--paper);margin:0 0 8px;}
+.cover{justify-content:center;}
+.cover h1{font-size:72px;font-weight:900;line-height:1.25;margin:0 0 32px;color:var(--paper);}
+.cover .sub{font-size:30px;color:#DCE3EE;margin:0 0 16px;}
+.cover .meta{font-size:24px;color:var(--glow);margin:0;}
+/* accent */
+.accent{background:var(--glow);}
+.accent .eyebrow{color:var(--navy);}
+.accent .foot{color:var(--navy);}
+.accent .t td{background:#F8C994;border-bottom-color:#E09A55;}
+/* gaps */
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;}
+.card{background:var(--card);border:2px solid var(--line);border-top:8px solid var(--accent);border-radius:12px;padding:28px 32px;}
+.card h3{font-size:30px;font-weight:700;margin:0 0 10px;color:var(--navy);}
+.card p{font-size:26px;line-height:1.45;margin:0;color:var(--ink);}
+
+#ui{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 14px;font:13px/1.4 'Noto Sans TC',sans-serif;color:#BFCBDD;background:linear-gradient(transparent,rgba(11,19,36,.85));opacity:.25;transition:opacity .2s;z-index:10}
+#ui:hover,body.ui #ui{opacity:1}
+#ui button,#ui a{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#F6F4EE;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer;text-decoration:none}
+#ui select{font:inherit;background:#15233F;color:#F6F4EE;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:3px 6px;max-width:42vw}
+#ui .sp{flex:1}
+#prog{position:fixed;left:0;top:0;height:4px;background:#F2A65E;z-index:11;transition:width .2s}
+#notes{position:fixed;right:14px;bottom:52px;width:min(520px,90vw);max-height:40vh;overflow:auto;background:#FDFCF9;color:#15233F;border-radius:10px;padding:14px 18px;font:15px/1.6 'Noto Sans TC',sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:12}
+#notes b{color:#A84A14}
+.hint-adv{position:absolute;right:48px;bottom:36px;font:22px 'Noto Sans TC',sans-serif;color:#A84A14;opacity:.75}
+.question .src{font-size:24px;color:#fff;margin:0 0 10px;font-weight:700}
+section.dense{padding:96px 112px}section.dense .stem,section.dense .pts li{font-size:27px}section.dense .opt .ot{font-size:24px}section.dense .ans .exp,section.dense .note p{font-size:22px}section.dense h2{font-size:50px;margin-bottom:24px}
+section.denser{padding:72px 96px}section.denser .stem,section.denser .pts li{font-size:25px;margin-bottom:12px}section.denser .opt .ot{font-size:22px}section.denser .ans .exp,section.denser .note p{font-size:20px}section.denser .qright{width:640px}
+section.densest .stem,section.densest .pts li{font-size:23px}section.densest .opt{padding:6px 18px;margin-bottom:8px}section.densest .opt .ot{font-size:21px}section.densest .ans{padding:20px 28px}section.densest .ans .exp,section.densest .note p{font-size:19px}section.densest .ans .big{font-size:44px}
+.dlist.many li{font-size:22px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<div id="stage">
+<section id="cover" class="cover">
+<p class="eyebrow">考前輔導教材</p>
+<h1>AWS Certified Cloud Practitioner<br>CLF-C02 概念精講・題庫 B1</h1>
+<p class="sub">以題庫 B1 的 100 題為範例，整理四大領域 40 個概念</p>
+<p class="meta">每個概念：教學重點　→　示範題（作答前不顯示題號）</p>
+<aside>本教材依題庫 B1 編排。概念頁標示相關題號供對照；示範題作答前不顯示題號，按一下顯示答案時才一併顯示出處題號，示範題順序也不依題號排列。</aside>
+</section>
+<section id="overview" class="concept">
+<p class="eyebrow">課程地圖</p>
+<h2>四大領域與本題庫的題數</h2>
+<table class="t">
+<tr><th>領域</th><th>官方權重</th><th>本題庫題數</th><th>概念數</th></tr>
+<tr><td>01　雲端概念</td><td>24%</td><td>15 題</td><td>7</td></tr>
+<tr><td>02　安全與合規</td><td>30%</td><td>22 題</td><td>9</td></tr>
+<tr><td>03　雲端技術與服務</td><td>34%</td><td>43 題</td><td>16</td></tr>
+<tr><td>04　計費、定價與支援</td><td>12%</td><td>20 題</td><td>8</td></tr>
+</table>
+<p class="foot">官方權重出自 CLF-C02 考試指南；開課前建議以官方 PDF 再確認一次。</p>
+<aside></aside>
+</section>
+<section id="d1" class="divider">
+<p class="eyebrow">領域一</p>
+<p class="dnum">01</p>
+<h1>雲端概念</h1>
+<p class="dstat">本題庫 15 題　｜　官方權重 24%</p>
+<ul class="dlist">
+<li>1.1　雲端服務模型</li>
+<li>1.2　雲端部署模型</li>
+<li>1.3　雲端運算優勢與雲端經濟學</li>
+<li>1.4　AWS 服務類別</li>
+<li>1.5　AWS Cloud Adoption Framework（CAF）</li>
+<li>1.6　遷移策略（7R）與遷移規劃</li>
+<li>1.7　AWS Well-Architected Framework 與雲端設計原則</li>
+</ul>
+<aside>領域一共 7 個概念。</aside>
+</section>
+<section id="c101" class="concept">
+<p class="eyebrow">領域一・1.1　｜　相關題號 Q1</p>
+<h2>雲端服務模型</h2>
+<ul class="pts">
+<li>以「客戶還要管什麼」判斷：自己裝作業系統與資料庫 → IaaS；只管程式碼 → PaaS；只用應用程式 → SaaS；只管函式 → FaaS。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q1</aside>
+</section>
+<section id="c101-d1" class="question">
+<p class="eyebrow">領域一・1.1 雲端服務模型　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某軟體公司希望自行安裝並管理作業系統與資料庫軟體，但不想再採購與維護實體伺服器。依雲端運算的服務模型分類，這家公司應該選擇哪一種？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Software as a Service（SaaS）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Platform as a Service（PaaS）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Infrastructure as a Service（IaaS）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Function as a Service（FaaS）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 1 題</p><p class="exp">IaaS 提供運算、儲存與網路等基礎建置區塊，客戶保有作業系統與其上軟體的控制權，正好符合「自行安裝與管理作業系統與資料庫」的需求。SaaS 由供應商提供完整應用程式，客戶無法管理作業系統；PaaS 由平台處理底層作業系統與執行環境，客戶只管理程式碼；FaaS 更進一步只管理函式程式碼。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 1 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c102" class="concept">
+<p class="eyebrow">領域一・1.2　｜　相關題號 Q2</p>
+<h2>雲端部署模型</h2>
+<ul class="pts">
+<li>純雲端：所有組成部分都在雲端；混合：雲端與地端並存且互相連通；地端：不使用雲端資源。</li>
+<li>干擾項陷阱：把地端部署誤寫成「搬進 AWS 機房代管」；「純雲端一定比較便宜」屬過度推論。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q2</aside>
+</section>
+<section id="c102-d1" class="question">
+<p class="eyebrow">領域一・1.2 雲端部署模型　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某顧問向客戶說明雲端部署模型的差異。下列哪兩項敘述正確？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">純雲端（cloud-based）部署指應用程式的所有組成部分都在雲端執行</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">混合（hybrid）部署指同時使用雲端資源與地端基礎設施，並讓兩者互相連接</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">地端（on-premises）部署指把自有伺服器搬進 AWS 資料中心代管</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">混合部署的前提是企業必須完全停用所有地端系統</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">純雲端部署必定比其他部署模型便宜</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、B</p><p class="src">出處：題庫 B1 第 2 題</p><p class="exp">純雲端表示所有組成部分都在雲端；混合則是雲端與地端並存並互相連通，兩者敘述正確。選項 C 混淆了地端部署與主機代管；選項 D 與混合部署的定義矛盾；選項 E 的成本高低取決於工作負載與架構，不能一概而論。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 2 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c103" class="concept">
+<p class="eyebrow">領域一・1.3　｜　相關題號 Q3、Q4、Q18</p>
+<h2>雲端運算優勢與雲端經濟學</h2>
+<ul class="pts">
+<li>「一次付清改為按月依用量付費」→ 以資本支出換取可變支出（Q3）；「預先買足尖峰、平日閒置」→ 不必臆測容量（Q4）。兩題情境相近，差在題幹強調的是付款方式還是容量規劃。</li>
+<li>支出模式由 CapEx 轉為 OpEx（Q18）。用語提醒同 A1：AWS 現行白皮書寫法為「Trade fixed expense for variable expense」。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q3／Q4。講解切入點：與 Q3 並排比較關鍵字。</aside>
+</section>
+<section id="c103-d1" class="question">
+<p class="eyebrow">領域一・1.3 雲端運算優勢與雲端經濟學　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某電商網站過去為了應付年度促銷，必須預先採購足以支撐尖峰的伺服器，平日卻有大量閒置。改用 AWS 後可在尖峰時擴增、促銷結束後縮減。這最能說明哪一項優勢？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">不必花錢經營與維護資料中心</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">不必再臆測容量需求</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">以資本支出換取可變支出</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">提高部署的安全性</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 4 題</p><p class="exp">題目的重點在於過去必須事先猜測尖峰容量、導致平日閒置，而雲端可依需求即時增減，正是「不必再臆測容量需求」。不必經營資料中心強調省去機房維運的人力與成本；以資本支出換取可變支出強調付費方式的改變；安全性並非本題描述的重點。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 4 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c103-d2" class="question">
+<p class="eyebrow">領域一・1.3 雲端運算優勢與雲端經濟學　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司過去每三年必須一次付清數百萬元採購伺服器，改用 AWS 後改為依實際使用量按月付費。這最能說明雲端運算的哪一項優勢？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">以資本支出換取可變支出</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">享有大規模的規模經濟效益</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">不必再臆測容量需求</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">數分鐘內就能推向全球</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 3 題</p><p class="exp">把一次性的硬體採購（資本支出）轉換為依用量付費（可變支出），正是「以資本支出換取可變支出」這項優勢。規模經濟強調 AWS 彙總大量客戶用量而降低單價；不必臆測容量強調可隨時增減資源；推向全球強調跨區域部署的速度。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 3 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c104" class="concept">
+<p class="eyebrow">領域一・1.4　｜　相關題號 Q5、Q6</p>
+<h2>AWS 服務類別</h2>
+<ul class="pts">
+<li>依需求對應類別：監控、警示、自動化營運 → 管理與治理；私有網路、子網路、路由 → 網路與內容傳遞。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q5</aside>
+</section>
+<section id="c104-d1" class="question">
+<p class="eyebrow">領域一・1.4 AWS 服務類別　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某系統管理員想要集中檢視各項 AWS 資源的使用狀況、設定警示並自動化例行操作。這類需求最對應下列哪一個 AWS 服務類別？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">管理與治理（Management and Governance）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">運算（Compute）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">資料庫（Database）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">安全、身分與合規（Security, Identity, and Compliance）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 5 題</p><p class="exp">集中監控、警示與自動化營運作業屬於管理與治理類別的範疇。運算類別提供執行環境；資料庫類別提供資料儲存與查詢；安全、身分與合規類別處理的是存取控制與法規遵循，與本題的監控與自動化需求不同。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 5 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c105" class="concept">
+<p class="eyebrow">領域一・1.5　｜　相關題號 Q7</p>
+<h2>AWS Cloud Adoption Framework（CAF）</h2>
+<ul class="pts">
+<li>六個視角：業務、人員、治理（以上偏業務能力）、平台、安全、營運（以上偏技術能力）。</li>
+<li>「流程、權責、支出審查」屬治理視角；題幹已說明平台就緒，故排除平台視角。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q7</aside>
+</section>
+<section id="c105-d1" class="question">
+<p class="eyebrow">領域一・1.5 AWS Cloud Adoption Framework（CAF）　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某企業雲端轉型半年後，技術平台已就緒，但各部門仍沿用舊有的核准流程，導致新環境的資源申請與變更經常卡關，且無人明確負責雲端支出的審查。依 AWS CAF，下列哪一個視角最應優先補強？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">平台（Platform）視角，重新設計技術架構</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">治理（Governance）視角，建立流程、權責與支出管控機制</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">安全（Security）視角，加嚴存取控制政策</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">營運（Operations）視角，提高系統監控的覆蓋率</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 7 題</p><p class="exp">題目的癥結在於流程、權責與支出審查未隨雲端調整，屬於 CAF 治理視角處理的投資組合管理、風險與績效衡量。平台視角偏重技術架構，但題目已說明平台就緒；安全視角著重保護措施；營運視角著重日常維運與監控，皆非本題主要缺口。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 7 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c106" class="concept">
+<p class="eyebrow">領域一・1.6　｜　相關題號 Q8、Q9、Q15</p>
+<h2>遷移策略（7R）與遷移規劃</h2>
+<ul class="pts">
+<li>Rehost（原樣搬遷）、Replatform（少量最佳化）、Refactor（重新設計）、Repurchase（改買 SaaS）、Retire（停用）、Retain（暫留）、Relocate（搬遷虛擬化環境）。</li>
+<li>遷移規劃的第一步是盤點應用程式組合，再逐一選擇策略（Q15），不是一次全部 rehost。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q9／Q15。講解切入點：與 Retire 區分，Retire 是停用且不替代。</aside>
+</section>
+<section id="c106-d1" class="question">
+<p class="eyebrow">領域一・1.6 遷移策略（7R）與遷移規劃　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某企業希望在半年內完成大規模雲端遷移，但內部對於「哪些系統先搬、採用哪種策略」沒有共識。依雲端導入的一般做法，下列哪一項應優先進行？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">立即以 Rehost 方式將所有系統一次搬上雲端</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">先盤點應用程式組合，再為每套系統選擇合適的 7R 策略</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">先購買最大規格的執行個體以確保效能充足</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">先關閉所有地端系統以迫使團隊加速遷移</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 15 題</p><p class="exp">盤點應用程式組合並逐一評估適用的 7R 策略，才能決定優先順序與做法，是雲端遷移規劃的基礎步驟。一次全部 Rehost 忽略了各系統的差異；先買最大規格違反依需求調整規模的原則；關閉地端系統則會造成服務中斷風險。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 15 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c106-d2" class="question">
+<p class="eyebrow">領域一・1.6 遷移策略（7R）與遷移規劃　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司決定停用自建的客戶關係管理系統，改為訂閱市面上現成的 SaaS 產品。依 7R 遷移策略，這屬於哪一種？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Repurchase</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Retain</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Retire</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Rehost</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 9 題</p><p class="exp">Repurchase 指捨棄原有系統、改採購現成的商業方案（常見為 SaaS 訂閱），符合題目描述。Retain 是維持現狀暫不遷移；Retire 是直接停用且不再替代；Rehost 是將原系統原樣搬到雲端。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 9 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c107" class="concept">
+<p class="eyebrow">領域一・1.7　｜　相關題號 Q10、Q11、Q12、Q14</p>
+<h2>AWS Well-Architected Framework 與雲端設計原則</h2>
+<ul class="pts">
+<li>六大支柱：卓越營運、安全性、可靠性、效能效率、成本最佳化、永續性；可擴展性、可攜性、相容性不是支柱（Q12）。</li>
+<li>情境對應：自動從故障復原、單一資料中心失效仍可服務 → 可靠性（Q10）；檢視閒置與過大資源 → 成本最佳化（Q11）。</li>
+<li>按用量付費不等於不需規劃，架構設計直接影響費用（Q14）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q10／Q12</aside>
+</section>
+<section id="c107-d1" class="question">
+<p class="eyebrow">領域一・1.7 AWS Well-Architected Framework 與雲端設計原則　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某架構審查會議要求團隊依 AWS Well-Architected Framework 的六大支柱逐項檢視。下列哪兩項是該架構框架的支柱？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">可擴展性（Scalability）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">卓越營運（Operational Excellence）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">可攜性（Portability）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">效能效率（Performance Efficiency）</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">相容性（Compatibility）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B、D</p><p class="src">出處：題庫 B1 第 12 題</p><p class="exp">Well-Architected Framework 的六大支柱為卓越營運、安全性、可靠性、效能效率、成本最佳化與永續性，因此卓越營運與效能效率為正確答案。可擴展性、可攜性與相容性雖是常見的架構特性，但不是框架定義的支柱名稱。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 12 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c107-d2" class="question">
+<p class="eyebrow">領域一・1.7 AWS Well-Architected Framework 與雲端設計原則　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某架構師在設計系統時，特別關注能否自動從故障中復原、以及在單一資料中心失效時仍維持服務。依 AWS Well-Architected Framework，這最對應哪一個支柱？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">卓越營運（Operational Excellence）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">可靠性（Reliability）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">效能效率（Performance Efficiency）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">成本最佳化（Cost Optimization）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 10 題</p><p class="exp">自動從故障中復原、避免單點失效以維持服務可用，屬於可靠性支柱的核心關注。卓越營運著重於營運流程與持續改善；效能效率著重於選用適當資源以滿足效能需求；成本最佳化著重於避免不必要的支出。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 10 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d2" class="divider">
+<p class="eyebrow">領域二</p>
+<p class="dnum">02</p>
+<h1>安全與合規</h1>
+<p class="dstat">本題庫 22 題　｜　官方權重 30%</p>
+<ul class="dlist">
+<li>2.1　共同責任模型</li>
+<li>2.2　IAM 角色與臨時憑證</li>
+<li>2.3　IAM 政策評估邏輯與最小權限</li>
+<li>2.4　帳戶安全最佳實務</li>
+<li>2.5　AWS Organizations 與 SCP</li>
+<li>2.6　資料保護：靜態與傳輸中加密、KMS、Secrets Manager</li>
+<li>2.7　合規：AWS Artifact 與合規的共同責任</li>
+<li>2.8　稽核與威脅偵測：CloudTrail、Inspector、Macie、GuardDuty</li>
+<li>2.9　網路與應用層防護：Security group、AWS WAF、AWS Shield</li>
+</ul>
+<aside>領域二共 9 個概念。</aside>
+</section>
+<section id="c201" class="concept">
+<p class="eyebrow">領域二・2.1　｜　相關題號 Q13、Q44、Q45</p>
+<h2>共同責任模型</h2>
+<ul class="pts">
+<li>AWS 負責雲「本身」（實體設施、硬體、虛擬化層）；客戶負責雲「之中」（資料、IAM、安全群組、加密設定）。</li>
+<li>責任界線隨服務託管程度移動：EC2 客戶管客體作業系統以上；Lambda 的執行環境由 AWS 維護；S3 的存取控制仍是客戶責任（Q45）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q13／Q45。講解切入點：A 只把兩個詞對調，是最常見的陷阱。</aside>
+</section>
+<section id="c201-d1" class="question">
+<p class="eyebrow">領域二・2.1 共同責任模型　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於不同服務類型下責任界線的差異，下列敘述何者最正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">使用 AWS Lambda 時，客戶仍須自行修補執行環境的作業系統</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">使用 Amazon S3 時，客戶無須再考慮存取控制設定</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">使用 Amazon EC2 時，客戶須負責客體作業系統、應用程式與安全群組設定</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">無論使用哪一種服務，責任的劃分方式都完全相同</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 45 題</p><p class="exp">EC2 屬於基礎設施服務，作業系統以上都由客戶負責。A 錯在 Lambda 的執行環境由 AWS 維護；B 錯在 S3 的儲存貯體政策與存取控制仍是客戶責任；D 錯在責任界線會隨服務的託管程度而移動。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 45 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c201-d2" class="question">
+<p class="eyebrow">領域二・2.1 共同責任模型　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">依 AWS 共同責任模型的基本概念，下列哪一項最能說明 AWS 與客戶的責任劃分？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS 負責雲「之中」的安全，客戶負責雲「本身」的安全</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS 負責雲「本身」的安全，客戶負責雲「之中」的安全</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS 負責所有安全事項，客戶不需負擔任何責任</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">客戶負責所有安全事項，AWS 僅提供硬體</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 13 題</p><p class="exp">共同責任模型的原則是 AWS 負責雲本身（security of the cloud，包含實體設施與基礎設施），客戶負責雲之中（security in the cloud，包含資料、存取控制與組態）。選項 A 將兩者對調；選項 C 與 D 則都誤解為單方全責。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 13 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c202" class="concept">
+<p class="eyebrow">領域二・2.2　｜　相關題號 Q46、Q47</p>
+<h2>IAM 角色與臨時憑證</h2>
+<ul class="pts">
+<li>EC2 存取 S3 的正確做法是指派 IAM 角色，取得自動輪替的臨時憑證；不把長期存取金鑰寫進設定檔或環境變數（Q46）。</li>
+<li>角色不與特定人員永久綁定，可被使用者、服務或其他帳戶擔任（Q47）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q46</aside>
+</section>
+<section id="c202-d1" class="question">
+<p class="eyebrow">領域二・2.2 IAM 角色與臨時憑證　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某應用程式執行於 Amazon EC2 上，需要讀取 Amazon S3 儲存貯體中的檔案。下列何者是最安全的作法？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">將 IAM 使用者的存取金鑰寫在程式的設定檔中</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將存取金鑰以環境變數的方式存放在執行個體上</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">建立具備 S3 讀取權限的 IAM 角色並指派給該執行個體</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">將該儲存貯體設定為公開讀取</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 46 題</p><p class="exp">IAM 角色提供會自動輪替、具有效期的臨時憑證，執行個體不需要保存長期金鑰。A、B 都把長期存取金鑰留在主機上，外洩風險高；D 會讓任何人都能讀取資料。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 46 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c203" class="concept">
+<p class="eyebrow">領域二・2.3　｜　相關題號 Q48、Q49、Q50</p>
+<h2>IAM 政策評估邏輯與最小權限</h2>
+<ul class="pts">
+<li>評估順序：預設拒絕（沒有明確允許就拒絕，Q48）→ 明確允許 → 明確拒絕優先於任何允許（Q49）。附加順序不影響結果。</li>
+<li>最小權限：只授予完成工作所需的權限（Q50）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q49</aside>
+</section>
+<section id="c203-d1" class="question">
+<p class="eyebrow">領域二・2.3 IAM 政策評估邏輯與最小權限　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某 IAM 使用者同時套用兩個政策：一個明確允許刪除某個 S3 儲存貯體中的物件，另一個明確拒絕刪除同一批物件。該使用者嘗試刪除時的結果為何？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">允許，因為允許的政策優先</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">拒絕，因為明確拒絕會覆蓋任何允許</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">視兩個政策附加的先後順序而定</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">系統會回報錯誤，兩個政策無法同時存在</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 49 題</p><p class="exp">IAM 的評估順序是明確拒絕（explicit deny）優先於任何允許。附加順序不影響結果，衝突的政策也可以同時存在。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 49 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c204" class="concept">
+<p class="eyebrow">領域二・2.4　｜　相關題號 Q51</p>
+<h2>帳戶安全最佳實務</h2>
+<ul class="pts">
+<li>root 使用者啟用 MFA、以角色取代長期金鑰、保持 CloudTrail 開啟、每人一個身分以便追溯。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q51</aside>
+</section>
+<section id="c204-d1" class="question">
+<p class="eyebrow">領域二・2.4 帳戶安全最佳實務　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">為了強化 AWS 帳戶的安全，下列哪兩項屬於建議作法？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">為 root 使用者啟用 MFA</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將存取金鑰寫入公開的程式碼儲存庫，方便自動部署</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">以 IAM 角色取代長期存取金鑰</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">關閉 AWS CloudTrail 以減少記錄量與費用</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">讓團隊成員共用一組 IAM 使用者帳號</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 51 題</p><p class="exp">啟用 MFA 與改用角色取得臨時憑證都是標準的安全建議。B 會造成金鑰外洩，D 會失去稽核軌跡，E 則讓行為無法追溯到個人。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 51 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c205" class="concept">
+<p class="eyebrow">領域二・2.5　｜　相關題號 Q52</p>
+<h2>AWS Organizations 與 SCP</h2>
+<ul class="pts">
+<li>SCP 是權限上限（護欄），本身不授權；實際權限仍須 IAM 政策允許，且 IAM 政策無法繞過 SCP。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q52</aside>
+</section>
+<section id="c205-d1" class="question">
+<p class="eyebrow">領域二・2.5 AWS Organizations 與 SCP　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於服務控制政策（SCP）與 IAM 政策之間的關係，下列敘述何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">SCP 會直接授予使用者執行動作的權限</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">SCP 設定的是權限上限，實際權限仍須由 IAM 政策授予</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">IAM 政策可以覆寫 SCP 所設下的限制</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">SCP 只對帳戶的 root 使用者生效</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 52 題</p><p class="exp">SCP 是「護欄」，限制帳戶內最多可以擁有哪些權限，但本身不授權；使用者要能執行動作，仍需 IAM 政策明確允許。SCP 的限制無法被 IAM 政策繞過，且適用於帳戶內的所有身分。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 52 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c206" class="concept">
+<p class="eyebrow">領域二・2.6　｜　相關題號 Q53、Q54、Q55、Q63</p>
+<h2>資料保護：靜態與傳輸中加密、KMS、Secrets Manager</h2>
+<ul class="pts">
+<li>靜態加密保護已儲存的資料（S3 伺服器端加密、EBS 加密）；傳輸中加密保護網路上的資料（HTTPS、TLS）（Q53、Q55）。</li>
+<li>服務分工：KMS 管加密金鑰（Q54）；ACM 管 TLS 憑證；Secrets Manager 保管密碼並自動輪替（Q63）；GuardDuty 偵測威脅。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q55／Q63</aside>
+</section>
+<section id="c206-d1" class="question">
+<p class="eyebrow">領域二・2.6 資料保護：靜態與傳輸中加密、KMS、Secrets Manager　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某應用程式需要在執行時取得資料庫密碼，公司要求密碼不得寫在程式碼中，且必須定期自動輪替。最適合的服務為何？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Secrets Manager</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon Macie</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Config</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 63 題</p><p class="exp">AWS Secrets Manager 可集中保管資料庫密碼、API 金鑰等機密，支援自動輪替，應用程式在執行時以 API 取得。其餘三者分別用於合規文件、敏感資料偵測與組態稽核。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 63 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c206-d2" class="question">
+<p class="eyebrow">領域二・2.6 資料保護：靜態與傳輸中加密、KMS、Secrets Manager　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪兩項作法屬於保護「傳輸中（in transit）」的資料？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">為 Amazon S3 物件啟用伺服器端加密</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在 Application Load Balancer 上設定 HTTPS 接聽程式</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">為 Amazon EBS 磁碟區啟用加密</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">以 TLS 連線至 Amazon RDS 資料庫</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">使用 AWS KMS 加密 Amazon EBS 快照</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B、D</p><p class="src">出處：題庫 B1 第 55 題</p><p class="exp">HTTPS 與 TLS 都是在網路傳輸過程中保護資料。A、C、E 保護的是已經寫入儲存體的資料，屬於靜態加密。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 55 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c207" class="concept">
+<p class="eyebrow">領域二・2.7　｜　相關題號 Q56、Q57</p>
+<h2>合規：AWS Artifact 與合規的共同責任</h2>
+<ul class="pts">
+<li>Artifact 提供 SOC、ISO、PCI 報告（Q56）。</li>
+<li>合規同樣適用共同責任：AWS 證明基礎設施合規，客戶確保自己的工作負載合規（Q57）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q57</aside>
+</section>
+<section id="c207-d1" class="question">
+<p class="eyebrow">領域二・2.7 合規：AWS Artifact 與合規的共同責任　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於在 AWS 上的法規遵循，下列敘述何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">只要把系統放上 AWS，應用程式就自動符合所有法規要求</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS 維護基礎設施層的合規認證，客戶仍須確保自身工作負載符合法規</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">合規完全由客戶負責，AWS 不提供任何佐證文件</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">合規要求只適用於金融業，其他產業不須考慮</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 57 題</p><p class="exp">合規同樣適用共同責任模型：AWS 負責並證明基礎設施符合各項標準，客戶則須確保自己的應用、資料處理與設定符合適用法規。A 過度樂觀，C 忽略 AWS Artifact 提供的報告，D 與事實不符。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 57 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c208" class="concept">
+<p class="eyebrow">領域二・2.8　｜　相關題號 Q58、Q59、Q60、Q61</p>
+<h2>稽核與威脅偵測：CloudTrail、Inspector、Macie、GuardDuty</h2>
+<ul class="pts">
+<li>CloudTrail：誰在何時對哪個資源做了什麼 API 動作（Q58、Q59）；CloudWatch 看效能指標；Config 看組態合規。</li>
+<li>Inspector：EC2 與容器映像的軟體弱點（CVE）（Q60）；Macie：S3 中的敏感資料；GuardDuty：異常與威脅行為（Q61）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q59／Q61</aside>
+</section>
+<section id="c208-d1" class="question">
+<p class="eyebrow">領域二・2.8 稽核與威脅偵測：CloudTrail、Inspector、Macie、GuardDuty　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司要同時達成兩個目標：找出 Amazon S3 中是否存放了未受保護的個人資料，並偵測帳戶中是否出現憑證遭盜用的異常行為。應分別採用哪兩項服務？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon Macie</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Certificate Manager</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon GuardDuty</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Artifact</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">Amazon Inspector</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 61 題</p><p class="exp">Macie 負責找出 S3 中的敏感資料，GuardDuty 負責偵測異常與威脅行為，兩者分工明確。ACM 管理憑證，Artifact 提供合規報告，Inspector 掃描的是軟體弱點而非帳戶行為。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 61 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c208-d2" class="question">
+<p class="eyebrow">領域二・2.8 稽核與威脅偵測：CloudTrail、Inspector、Macie、GuardDuty　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司發現一個 Amazon S3 儲存貯體遭到刪除，想查出「是誰在什麼時候刪除的」。應該查看下列哪一項？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Amazon CloudWatch 指標圖表</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS CloudTrail 的事件歷程</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Config 的合規規則清單</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon Inspector 的弱點報告</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 59 題</p><p class="exp">要回答「誰做了什麼」要看 CloudTrail 的 API 事件紀錄。CloudWatch 看的是效能與使用量指標，Config 看的是資源組態是否合規，Inspector 掃描的是軟體弱點。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 59 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c209" class="concept">
+<p class="eyebrow">領域二・2.9　｜　相關題號 Q62、Q64</p>
+<h2>網路與應用層防護：Security group、AWS WAF、AWS Shield</h2>
+<ul class="pts">
+<li>三者作用層次不同：Security group 依連接埠與來源過濾；WAF 檢查 HTTP(S) 請求內容，擋 SQL 注入與 XSS（Q62）；Shield 緩解 DDoS（Q64）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q64</aside>
+</section>
+<section id="c209-d1" class="question">
+<p class="eyebrow">領域二・2.9 網路與應用層防護：Security group、AWS WAF、AWS Shield　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">關於 Security group、AWS WAF 與 AWS Shield 的差異，下列敘述何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Security group 可依 HTTP 請求的內容過濾應用層攻擊</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS WAF 依規則檢查 HTTP/HTTPS 請求內容，AWS Shield 著重於 DDoS 攻擊的防護</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Shield 可以取代 Security group 在執行個體層級的防火牆功能</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">三者的功能完全重疊，擇一使用即可</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 64 題</p><p class="exp">三者作用在不同層次：Security group 是執行個體層級、依通訊埠與來源過濾的虛擬防火牆；WAF 檢查應用層請求內容；Shield 緩解大規模 DDoS 攻擊。因此 A、C、D 的描述都不正確。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 64 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d3" class="divider">
+<p class="eyebrow">領域三</p>
+<p class="dnum">03</p>
+<h1>雲端技術與服務</h1>
+<p class="dstat">本題庫 43 題　｜　官方權重 34%</p>
+<ul class="dlist many">
+<li>3.1　Region 與 Availability Zone</li>
+<li>3.2　選擇 Region 的考量</li>
+<li>3.3　Edge location 與 Amazon CloudFront</li>
+<li>3.4　服務範圍：全球、區域與 AZ 層級</li>
+<li>3.5　存取 AWS 與基礎設施即程式碼</li>
+<li>3.6　VPC、CIDR 與子網路</li>
+<li>3.7　公有與私有子網路、路由表與 Internet gateway</li>
+<li>3.8　NAT gateway</li>
+<li>3.9　Elastic IP 位址</li>
+<li>3.10　Security group 與 Network ACL</li>
+<li>3.11　Amazon Route 53</li>
+<li>3.12　EC2 啟動設定：AMI、Key pair、Security group、執行個體類型</li>
+<li>3.13　EC2 生命週期與 Instance store</li>
+<li>3.14　容器與 AWS Fargate</li>
+<li>3.15　AWS Lambda</li>
+<li>3.16　AWS Elastic Beanstalk 與運算服務的管理範圍</li>
+</ul>
+<aside>領域三共 16 個概念。</aside>
+</section>
+<section id="c301" class="concept">
+<p class="eyebrow">領域三・3.1　｜　相關題號 Q31、Q37</p>
+<h2>Region 與 Availability Zone</h2>
+<ul class="pts">
+<li>Region 由多個相互隔離的 AZ 組成，每個 AZ 有獨立電力、冷卻與網路（Q31）。</li>
+<li>機房層級故障的對策是跨 AZ 部署，不是換大台機器（Q37）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q37</aside>
+</section>
+<section id="c301-d1" class="question">
+<p class="eyebrow">領域三・3.1 Region 與 Availability Zone　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司的網站目前只在單一 Availability Zone 中執行兩台 EC2 執行個體。為了在機房層級故障時仍能持續服務，最直接有效的調整是？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">把兩台執行個體改成規格更大的執行個體類型</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">把執行個體分散部署到同一 Region 的不同 Availability Zone</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">為執行個體加掛容量更大的 EBS 磁碟區</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">把執行個體改到 Edge location 上執行</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 37 題</p><p class="exp">AZ 之間實體隔離，把執行個體分散到多個 AZ，單一 AZ 發生故障時其他 AZ 仍可繼續提供服務。A 與 C 只提升單台機器的規格或容量，無法避免整個 AZ 失效；D 並非 Edge location 的用途，一般應用程式無法部署於該處。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 37 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c302" class="concept">
+<p class="eyebrow">領域三・3.2　｜　相關題號 Q34、Q35、Q36</p>
+<h2>選擇 Region 的考量</h2>
+<ul class="pts">
+<li>四個考量：法規遵循與資料主權、延遲（使用者位置）、服務可用性、成本。</li>
+<li>新服務通常先在部分 Region 上線，設計前要先確認（Q36）。Edge location 數量不是選 Region 的依據。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q34／Q36</aside>
+</section>
+<section id="c302-d1" class="question">
+<p class="eyebrow">領域三・3.2 選擇 Region 的考量　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">架構師規劃在某個新開設的 Region 部署系統，架構中包含一項較新推出的 AWS 服務。在正式設計之前，最應該先確認什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">該 Region 是否已提供這項服務</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">該 Region 是否設有 Edge location</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">該服務是否支援中文操作介面</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">公司是否已在該 Region 建立過 IAM 使用者</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 36 題</p><p class="exp">AWS 服務並非同時在所有 Region 推出，較新的服務通常先在部分 Region 上線，因此選擇 Region 時必須先確認服務可用性。B 的 Edge location 屬於 CloudFront 網路，與該服務是否可用無關；C 不是架構可行性的關鍵；D 的 IAM 是全球型服務，不受 Region 限制。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 36 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c302-d2" class="question">
+<p class="eyebrow">領域三・3.2 選擇 Region 的考量　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某金融科技公司要為新系統選擇 AWS Region。法務部門要求客戶資料不得離開本國境內，而使用者也集中在國內。下列哪兩項是此時最關鍵的選擇依據？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">法規遵循與資料主權</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">該 Region 的 Edge location 數量</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">使用者與 Region 之間的延遲</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">公司在該國的員工人數</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">AWS 帳戶建立的時間</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 34 題</p><p class="exp">選擇 Region 的四個主要考量是法規遵循與資料主權、延遲（使用者位置）、該 Region 是否提供所需服務，以及成本。本題情境明確指出資料不得出境且使用者集中於國內，對應 A 與 C。B 的 Edge location 屬於 CloudFront 的全球網路，不是選擇 Region 的依據；D 與 E 則與基礎設施選擇無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 34 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c303" class="concept">
+<p class="eyebrow">領域三・3.3　｜　相關題號 Q32、Q33</p>
+<h2>Edge location 與 Amazon CloudFront</h2>
+<ul class="pts">
+<li>Edge location 把內容快取在靠近使用者的節點（Q32）；Regional edge cache 介於 Edge location 與來源之間，容量較大，適合存取頻率較低的內容（Q33）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q33</aside>
+</section>
+<section id="c303-d1" class="question">
+<p class="eyebrow">領域三・3.3 Edge location 與 Amazon CloudFront　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某電商網站的商品圖片種類極多，部分圖片只是偶爾被瀏覽，導致 Edge location 的快取經常被汰換而必須回源取檔。哪一項 CloudFront 機制最能改善這個情況？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Regional edge cache：在 Edge location 與來源之間提供容量較大的快取層</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Availability Zone：在多個 AZ 之間同步快取內容</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Outposts：把快取硬體搬到公司自己的機房</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Wavelength：透過 5G 網路加速圖片傳輸</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 33 題</p><p class="exp">Regional edge cache 位於 Edge location 與來源之間，容量較大、內容保留時間較長，特別適合存取頻率較低的內容，可減少回源次數。B 的 AZ 是運算與儲存的隔離單位，並非 CDN 快取層；C 與 D 解決的分別是地端部署與行動邊緣運算的需求。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 33 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c304" class="concept">
+<p class="eyebrow">領域三・3.4　｜　相關題號 Q38、Q39、Q40</p>
+<h2>服務範圍：全球、區域與 AZ 層級</h2>
+<ul class="pts">
+<li>全球：IAM（Q38）、Route 53、CloudFront；區域：S3 儲存貯體（資料存放在建立時指定的 Region，Q39）、VPC；AZ：EBS 磁碟區、子網路、EC2 執行個體。</li>
+<li>EBS 只能掛到同 AZ 的執行個體，跨 AZ 需先建快照再還原（Q40）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q38／Q40</aside>
+</section>
+<section id="c304-d1" class="question">
+<p class="eyebrow">領域三・3.4 服務範圍：全球、區域與 AZ 層級　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">工程師想把一個位於 ap-northeast-1a 的 EBS 磁碟區，直接掛載到位於 ap-northeast-1c 的 EC2 執行個體，卻發現無法選取該磁碟區。原因為何？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">EBS 磁碟區屬於可用區域層級，只能掛載到同一個 AZ 的執行個體</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">EBS 磁碟區屬於全球型資源，必須先指定 Region 才能使用</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">該執行個體必須先停止，才能掛載任何磁碟區</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">EBS 磁碟區一次只能提供給 Elastic Load Balancing 使用</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 40 題</p><p class="exp">EBS 磁碟區建立於特定的 Availability Zone，只能掛載到同一個 AZ 的 EC2 執行個體；若要跨 AZ 使用，需先建立快照再於目標 AZ 還原。B 的描述與事實相反；C 並非必要條件；D 的負載平衡器不會掛載磁碟區。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 40 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c304-d2" class="question">
+<p class="eyebrow">領域三・3.4 服務範圍：全球、區域與 AZ 層級　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">管理員在 us-east-1 建立了一個 IAM 使用者，之後切換到 ap-northeast-1 的主控台，卻找不到 IAM 的 Region 切換選項。最合理的解釋是？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">IAM 是全球型服務，不以 Region 區分</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">該 IAM 使用者尚未啟用，所以不會顯示</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">IAM 必須在每個 Region 分別建立使用者</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">ap-northeast-1 尚未提供 IAM 服務</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 38 題</p><p class="exp">IAM 屬於全球型服務，使用者、群組、角色與政策在整個帳戶中通用，主控台因此不提供 Region 切換。C 與事實相反；B 與 D 都不是 IAM 的正常行為。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 38 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c305" class="concept">
+<p class="eyebrow">領域三・3.5　｜　相關題號 Q41、Q42、Q43</p>
+<h2>存取 AWS 與基礎設施即程式碼</h2>
+<ul class="pts">
+<li>主控台適合人工操作；CLI 適合排程腳本與批次作業（Q41）；SDK 適合應用程式整合。</li>
+<li>CloudFormation：以範本重複建立一致環境、可納入版本控制與程式碼審查；本身不收費，但建立的資源仍要付費（Q42、Q43）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q42／Q43</aside>
+</section>
+<section id="c305-d1" class="question">
+<p class="eyebrow">領域三・3.5 存取 AWS 與基礎設施即程式碼　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">團隊導入 AWS CloudFormation 管理基礎設施後，可合理預期獲得哪兩項效益？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">以範本重複建立一致的環境，降低人為設定錯誤</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">自動取得比隨需執行個體更低的運算費率</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">可用程式碼審查與版本控制的方式管理基礎設施變更</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">不再需要為所建立的 AWS 資源付費</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">自動為應用程式的資料加密並管理金鑰</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 43 題</p><p class="exp">基礎設施即程式碼的核心效益，在於可重複且一致的佈建，以及讓基礎設施變更能像程式碼一樣被審查與版本控制。B 的費率取決於計價模式而非佈建工具；D 錯誤，CloudFormation 本身不另外收費，但所建立的資源仍須付費；E 需另行設定加密與金鑰管理服務。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 43 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c305-d2" class="question">
+<p class="eyebrow">領域三・3.5 存取 AWS 與基礎設施即程式碼　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司需要在開發、測試、正式三個環境中，重複建立完全相同的網路與伺服器設定，並希望設定內容能納入版本控制。最適合的做法是？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">由管理員在主控台依操作文件逐一手動建立</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">使用 AWS CloudFormation 範本，以基礎設施即程式碼的方式佈建</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">為每個環境各建立一個 AWS 帳戶，但仍以手動方式設定</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">使用 Amazon CloudFront 複製環境設定</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 42 題</p><p class="exp">CloudFormation 以範本描述所需資源，可重複佈建一致的環境，範本本身也能納入版本控制，正是基礎設施即程式碼的做法。A 與 C 仍依賴人工操作，容易產生環境差異；D 的 CloudFront 與環境佈建無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 42 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c306" class="concept">
+<p class="eyebrow">領域三・3.6　｜　相關題號 Q65、Q66、Q67</p>
+<h2>VPC、CIDR 與子網路</h2>
+<ul class="pts">
+<li>CIDR 計算：/16 有 2^16＝65,536 個位址；/24 有 256 個（Q65）。同一 VPC 內子網路 CIDR 不得重疊（Q66）。</li>
+<li>VPC 位於單一 Region、可跨多個 AZ；子網路只存在於單一 AZ（Q67）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q65／Q66</aside>
+</section>
+<section id="c306-d1" class="question">
+<p class="eyebrow">領域三・3.6 VPC、CIDR 與子網路　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊已在 VPC 中建立 CIDR 為 10.0.0.0/24 的子網路，接著嘗試建立 CIDR 為 10.0.0.128/25 的第二個子網路時失敗。最可能的原因是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">一個 VPC 最多只能建立一個子網路</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">兩個子網路的 CIDR 範圍互相重疊</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">子網路的 CIDR 一律必須使用 /24</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">兩個子網路必須建立在不同的 Region</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 66 題</p><p class="exp">10.0.0.128/25 涵蓋的位址完全落在 10.0.0.0/24 之內，而同一個 VPC 內的子網路 CIDR 不得重疊，因此建立失敗。一個 VPC 可以有多個子網路，子網路大小也不限於 /24，且同一 VPC 的子網路本來就必須位於同一個 Region。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 66 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c306-d2" class="question">
+<p class="eyebrow">領域三・3.6 VPC、CIDR 與子網路　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司在 AWS 建立一個 VPC，指定的 IPv4 CIDR 區塊為 10.0.0.0/16。這個 CIDR 區塊總共可提供多少個 IP 位址？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">256 個</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">1,024 個</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">65,536 個</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">16,777,216 個</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 65 題</p><p class="exp">CIDR 後方的數字代表網路前綴的位元數，/16 表示前 16 位元固定，剩下 16 位元可供主機使用，2 的 16 次方等於 65,536。A 對應 /24、B 對應 /22、D 對應 /8，都不是 /16 的大小。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 65 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c307" class="concept">
+<p class="eyebrow">領域三・3.7　｜　相關題號 Q68、Q69、Q70、Q71、Q72</p>
+<h2>公有與私有子網路、路由表與 Internet gateway</h2>
+<ul class="pts">
+<li>子網路是公有還是私有，取決於路由表有沒有指向 Internet gateway 的路由（Q68），與名稱、CIDR 大小無關。</li>
+<li>執行個體能被網際網路連入的兩個必要條件：公有 IPv4 或 Elastic IP，以及 0.0.0.0/0 指向 IGW 的路由（Q70）。</li>
+<li>本機路由讓 VPC 內資源互通，無法刪除（Q71）；IGW 是水平擴展、高可用的 VPC 元件（Q72）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q68／Q70</aside>
+</section>
+<section id="c307-d1" class="question">
+<p class="eyebrow">領域三・3.7 公有與私有子網路、路由表與 Internet gateway　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某工程師在公有子網路啟動 EC2 執行個體後，發現無法從網際網路連線到該執行個體。下列哪兩項是讓執行個體能被網際網路存取的必要條件？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">執行個體具有公有 IPv4 位址或已關聯 Elastic IP</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">子網路關聯的路由表中有 0.0.0.0/0 指向 Internet gateway 的路由</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">執行個體必須部署在 Dedicated Host 上</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">VPC 中必須先建立 NAT gateway</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">子網路的 CIDR 必須設定為 /24</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、B</p><p class="src">出處：題庫 B1 第 70 題</p><p class="exp">要從網際網路連入，執行個體需要一個可路由的公有位址，且其子網路的路由表要有通往 Internet gateway 的預設路由，兩者缺一不可。Dedicated Host 與硬體租用模式有關，NAT gateway 是供私有子網路對外連線使用，CIDR 大小則與連線能力無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 70 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c307-d2" class="question">
+<p class="eyebrow">領域三・3.7 公有與私有子網路、路由表與 Internet gateway　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列哪一項是判斷一個子網路屬於「公有子網路」的關鍵條件？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">子網路的名稱中包含 public 字樣</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">子網路所關聯的路由表中有一條指向 Internet gateway 的路由</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">子網路使用 /24 的 CIDR 區塊</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">子網路位於 Region 中的第一個可用區域</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 68 題</p><p class="exp">子網路是公有還是私有，取決於它關聯的路由表是否有通往 Internet gateway 的路由。名稱、CIDR 大小與所在的可用區域都只是標示或配置細節，不會改變子網路的連外行為。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 68 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c308" class="concept">
+<p class="eyebrow">領域三・3.8　｜　相關題號 Q73、Q74、Q75</p>
+<h2>NAT gateway</h2>
+<ul class="pts">
+<li>私有子網路要主動對外（下載更新）但不被連入 → NAT gateway，路由表指向它（Q73）。</li>
+<li>傳統（zonal）公有 NAT gateway 必須建在公有子網路（Q74）、屬於單一 AZ、依時數與處理資料量計費（Q75）。2025 年 11 月起另有 regional NAT gateway，見第六節。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q73／Q74</aside>
+</section>
+<section id="c308-d1" class="question">
+<p class="eyebrow">領域三・3.8 NAT gateway　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">工程師建立了 NAT gateway 並在私有子網路的路由表加入指向它的預設路由，但私有子網路中的執行個體仍然無法對外連線。下列哪一項最可能是原因？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">NAT gateway 被建立在私有子網路中，而不是公有子網路</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">NAT gateway 不支援 HTTPS 流量</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">使用 NAT gateway 前必須在執行個體上安裝代理程式</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">NAT gateway 必須與執行個體位於不同的 Region</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 74 題</p><p class="exp">NAT gateway 本身必須放在具有 Internet gateway 路由的公有子網路，轉換後的流量才送得上網際網路；放在私有子網路就等於沒有出口。NAT gateway 是託管服務，不限定通訊協定、不需安裝代理程式，也必須與相關資源位於同一個 Region。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>本題描述適用於傳統的 zonal NAT gateway。依 AWS 2025 年 11 月 19 日公告，NAT gateway 另有 regional 可用性，會依工作負載所在位置自動跨 AZ 擴展，且不需要公有子網路。作答依題庫答案；考題是否已納入此新功能，目前無法確認。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 74 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c308-d2" class="question">
+<p class="eyebrow">領域三・3.8 NAT gateway　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司希望私有子網路中的執行個體能夠下載作業系統更新，但不希望這些執行個體能被網際網路直接連入。最適合的做法是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">直接把 Internet gateway 掛在私有子網路上</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在公有子網路建立 NAT gateway，並在私有子網路的路由表指向它</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">建立 VPC peering 連線到另一個 VPC</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">建置 AWS Direct Connect 專線</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 73 題</p><p class="exp">NAT gateway 讓私有子網路的資源可以主動對外連線取得更新，同時阻擋由外部發起的連線，正好符合需求。Internet gateway 是附加在 VPC 而非個別子網路上，且會讓資源可被連入；VPC peering 與 Direct Connect 解決的是 VPC 之間與地端的連線問題。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 73 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c309" class="concept">
+<p class="eyebrow">領域三・3.9　｜　相關題號 Q76、Q77</p>
+<h2>Elastic IP 位址</h2>
+<ul class="pts">
+<li>Elastic IP 是配置給帳戶的靜態公有 IPv4，可重新關聯到其他執行個體；一般自動指派的公有 IP 停止再啟動後會改變。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q77</aside>
+</section>
+<section id="c309-d1" class="question">
+<p class="eyebrow">領域三・3.9 Elastic IP 位址　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某應用程式在 EC2 執行個體停止再啟動後，公有 IPv4 位址就會改變，導致合作夥伴防火牆的白名單設定失效。最合適的解決方式是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">為該執行個體關聯一個 Elastic IP 位址</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將執行個體更換為較大的執行個體類型</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">把執行個體移到私有子網路</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">為該執行個體額外套用一組 Network ACL</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 77 題</p><p class="exp">Elastic IP 是靜態位址，關聯之後即使執行個體停止再啟動也不會改變，合作夥伴的白名單便能持續有效。更換執行個體類型只影響運算規格，移到私有子網路會失去對外服務能力，Network ACL 則是流量過濾機制而非位址配置。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 77 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c310" class="concept">
+<p class="eyebrow">領域三・3.10　｜　相關題號 Q78、Q79、Q80</p>
+<h2>Security group 與 Network ACL</h2>
+<ul class="pts">
+<li>Security group：執行個體（網路介面）層級、具狀態、只有允許規則、所有規則一併評估（Q78）。</li>
+<li>Network ACL：子網路層級、無狀態、可設允許與拒絕、依規則編號由小到大，第一條符合即生效（Q79）。</li>
+<li>要明確封鎖特定 IP，只能用 NACL 的拒絕規則（Q80）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q79／Q80</aside>
+</section>
+<section id="c310-d1" class="question">
+<p class="eyebrow">領域三・3.10 Security group 與 Network ACL　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司發現有一個特定的來源 IP 位址持續對子網路內的資源發動探測，希望在子網路層級明確封鎖該位址。應該使用什麼機制？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">在 Security group 中新增一條拒絕規則</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">在 Network ACL 中新增一條拒絕規則</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">修改 IAM 政策以拒絕該 IP 的請求</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">在 Amazon Route 53 設定加權路由政策</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 80 題</p><p class="exp">Security group 只能設定允許規則，無法明確封鎖特定來源，要在子網路層級阻擋特定 IP 必須使用 Network ACL 的拒絕規則。IAM 政策管理的是 AWS API 呼叫的身分權限，Route 53 的路由政策則與流量分配有關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 80 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c310-d2" class="question">
+<p class="eyebrow">領域三・3.10 Security group 與 Network ACL　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">Network ACL 中的規則是依照什麼方式被評估的？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">依規則編號由小到大依序評估，符合的第一條規則即生效</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">所有規則同時評估，取其中最嚴格的結果</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">依建立時間由新到舊依序評估</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">由系統隨機選取一條規則套用</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 79 題</p><p class="exp">Network ACL 依規則編號由小到大逐條比對，一旦找到符合的規則就立即套用、不再往下評估，因此規則編號的安排會直接影響結果。Security group 才是把所有規則一併評估，只要有一條允許就放行。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 79 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c311" class="concept">
+<p class="eyebrow">領域三・3.11　｜　相關題號 Q81、Q82</p>
+<h2>Amazon Route 53</h2>
+<ul class="pts">
+<li>功能：DNS 解析、網域註冊、健康檢查（Q81）。</li>
+<li>路由政策：簡單、加權（依比例分流，Q82）、延遲、故障轉移、地理位置。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q82</aside>
+</section>
+<section id="c311-d1" class="question">
+<p class="eyebrow">領域三・3.11 Amazon Route 53　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某開發團隊想先把約 10% 的使用者流量導向新版網站，其餘 90% 仍連到舊版，以進行小規模驗證。最適合的 Amazon Route 53 路由政策是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">簡單路由（Simple routing）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">加權路由（Weighted routing）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">延遲路由（Latency-based routing）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">故障轉移路由（Failover routing）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 82 題</p><p class="exp">加權路由可為每個端點指定權重，依比例把流量分配過去，正適合這種小流量先行驗證的情境。簡單路由只回應單一紀錄，延遲路由依網路回應時間決定，故障轉移路由則用於主備切換。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 82 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c312" class="concept">
+<p class="eyebrow">領域三・3.12　｜　相關題號 Q83、Q84、Q85</p>
+<h2>EC2 啟動設定：AMI、Key pair、Security group、執行個體類型</h2>
+<ul class="pts">
+<li>AMI 是開機範本（Q83）；Key pair 用於登入驗證，私密金鑰只下載一次（Q84）；新建 Security group 預設沒有輸入規則。</li>
+<li>命名規則：m5.large ＝ 家族 m、世代 5、大小 large（Q85）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q84</aside>
+</section>
+<section id="c312-d1" class="question">
+<p class="eyebrow">領域三・3.12 EC2 啟動設定：AMI、Key pair、Security group、執行個體類型　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某系統管理員正在啟動一台 Amazon EC2 執行個體，並檢視啟動精靈中的各項設定。下列哪兩項敘述正確？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Security group 的作用類似虛擬防火牆，用來控制進出執行個體的流量</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Key pair 的用途是加密執行個體上 EBS 磁碟區的內容</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Key pair 的私密金鑰由使用者自行保管，遺失後 AWS 無法再次提供</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Security group 預設會允許所有來源的輸入流量</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">標籤（Tags）會決定執行個體可以使用的 vCPU 數量</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 84 題</p><p class="exp">Security group 是執行個體層級的虛擬防火牆，控制輸入與輸出流量；Key pair 由公開金鑰與私密金鑰組成，私密金鑰只在建立時下載一次，遺失後無法向 AWS 索取。Key pair 用於登入驗證而非加密磁碟；新建的 Security group 預設沒有任何輸入規則；標籤只是用於分類與成本分攤的中繼資料，與硬體規格無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 84 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c313" class="concept">
+<p class="eyebrow">領域三・3.13　｜　相關題號 Q86、Q87、Q88</p>
+<h2>EC2 生命週期與 Instance store</h2>
+<ul class="pts">
+<li>Stop：停止計算運算費用、可再啟動；Terminate：永久刪除（Q86）；Hibernate：把記憶體寫入 EBS 根磁碟區，啟動時還原（Q87）；Reboot：不停止也不省費用。</li>
+<li>Instance store 資料在停止或終止後遺失（Q88）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q87</aside>
+</section>
+<section id="c313-d1" class="question">
+<p class="eyebrow">領域三・3.13 EC2 生命週期與 Instance store　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某開發人員希望暫停 EC2 執行個體以節省費用，並在下次啟動時保留記憶體（RAM）中的內容，讓應用程式不必重新暖機。應使用哪一項功能？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Stop</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Terminate</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Hibernate</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Reboot</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 87 題</p><p class="exp">Hibernate（休眠）會把記憶體內容寫入 EBS 根磁碟區，再次啟動時還原，因此應用程式可延續先前的狀態。一般的 Stop 不會保留記憶體內容；Terminate 會永久刪除執行個體；Reboot 只是重新開機，執行個體並未停止，也不會因此節省運算費用。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 87 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c314" class="concept">
+<p class="eyebrow">領域三・3.14　｜　相關題號 Q95、Q96</p>
+<h2>容器與 AWS Fargate</h2>
+<ul class="pts">
+<li>容器共用主機作業系統核心，比虛擬機器輕量、啟動快（Q95）。</li>
+<li>Fargate：容器的無伺服器運算引擎，搭配 ECS 或 EKS，不必管理 EC2 叢集（Q96）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q96</aside>
+</section>
+<section id="c314-d1" class="question">
+<p class="eyebrow">領域三・3.14 容器與 AWS Fargate　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊要在 AWS 上執行容器化的應用程式，但希望完全不必佈建、修補或擴展底層的 EC2 伺服器叢集。最符合需求的是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Fargate</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon EC2 Auto Scaling</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon EBS</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Outposts</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A</p><p class="src">出處：題庫 B1 第 96 題</p><p class="exp">AWS Fargate 是容器的無伺服器運算引擎，可搭配 ECS 或 EKS 使用，由 AWS 負責底層伺服器的佈建、修補與擴展，使用者只需定義容器所需的資源。EC2 Auto Scaling 仍需管理執行個體；Amazon EBS 是儲存服務；AWS Outposts 把 AWS 基礎設施延伸到客戶的地端機房。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 96 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c315" class="concept">
+<p class="eyebrow">領域三・3.15　｜　相關題號 Q97、Q98</p>
+<h2>AWS Lambda</h2>
+<ul class="pts">
+<li>事件驅動、短時間、低頻率工作最適合 Lambda：只為實際執行時間付費，自動擴展（Q97、Q98）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q97</aside>
+</section>
+<section id="c315-d1" class="question">
+<p class="eyebrow">領域三・3.15 AWS Lambda　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司希望在使用者把圖片上傳到 Amazon S3 時，自動產生縮圖。這項工作每天只會被觸發數十次，每次執行約兩秒鐘。最符合成本效益的做法是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">全天候執行一台 EC2 執行個體，持續輪詢 S3 是否有新檔案</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">以 S3 事件通知觸發 AWS Lambda 函式產生縮圖</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">購買一台 Reserved Instance 專門負責縮圖處理</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">使用 AWS Outposts 在地端機房處理縮圖</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 97 題</p><p class="exp">這是典型的事件驅動、執行時間短且頻率低的工作，使用 Lambda 只需為實際執行的時間付費，閒置時不產生運算費用。持續執行的 EC2 或預先保留的執行個體在絕大多數時間都是閒置卻仍在計費；AWS Outposts 用於有地端需求的情境，與此需求不符。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 97 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c316" class="concept">
+<p class="eyebrow">領域三・3.16　｜　相關題號 Q99、Q100</p>
+<h2>AWS Elastic Beanstalk 與運算服務的管理範圍</h2>
+<ul class="pts">
+<li>Elastic Beanstalk：上傳程式碼後自動處理佈建、負載平衡、擴展、健康監控，仍可調整底層資源（Q99）。</li>
+<li>管理範圍由多到少：EC2 → Elastic Beanstalk → Lambda（Q100），可與 2.1 的共同責任模型連結。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q100</aside>
+</section>
+<section id="c316-d1" class="question">
+<p class="eyebrow">領域三・3.16 AWS Elastic Beanstalk 與運算服務的管理範圍　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">若依照「使用者需要自行管理的範圍」由多到少排序，下列哪一個順序正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Lambda → AWS Elastic Beanstalk → Amazon EC2</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Amazon EC2 → AWS Elastic Beanstalk → AWS Lambda</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Elastic Beanstalk → Amazon EC2 → AWS Lambda</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Lambda → Amazon EC2 → AWS Elastic Beanstalk</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 100 題</p><p class="exp">使用 Amazon EC2 時使用者要管理作業系統、軟體、修補與擴展；使用 Elastic Beanstalk 時只需提供程式碼，由服務處理佈建與擴展；使用 Lambda 時連執行環境都由 AWS 管理，使用者只負責函式程式碼。因此管理範圍由多到少依序為 EC2、Elastic Beanstalk、Lambda，其餘選項的順序皆不符合這個遞減關係。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 100 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="d4" class="divider">
+<p class="eyebrow">領域四</p>
+<p class="dnum">04</p>
+<h1>計費、定價與支援</h1>
+<p class="dstat">本題庫 20 題　｜　官方權重 12%</p>
+<ul class="dlist">
+<li>4.1　AWS 定價基礎</li>
+<li>4.2　EC2 購買選項</li>
+<li>4.3　成本最佳化的做法</li>
+<li>4.4　AWS Free Tier（2025 年 7 月起的新制）</li>
+<li>4.5　成本估算與分析工具：Pricing Calculator、Budgets、Cost Explorer</li>
+<li>4.6　AWS Organizations 合併計費</li>
+<li>4.7　成本分攤標籤</li>
+<li>4.8　AWS Support 方案與 Trusted Advisor</li>
+</ul>
+<aside>領域四共 8 個概念。</aside>
+</section>
+<section id="c401" class="concept">
+<p class="eyebrow">領域四・4.1　｜　相關題號 Q16</p>
+<h2>AWS 定價基礎</h2>
+<ul class="pts">
+<li>三大計費基礎：運算、儲存、資料傳出；資料傳入在大多數服務不收費。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q16</aside>
+</section>
+<section id="c401-d1" class="question">
+<p class="eyebrow">領域四・4.1 AWS 定價基礎　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某新創公司第一次收到 AWS 帳單，財務人員想了解費用的構成。在大多數 AWS 服務中，下列哪一項通常「不」會產生費用？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">從 Amazon S3 傳出到網際網路的資料</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">從網際網路傳入 AWS 的資料</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Amazon EC2 執行個體的運算時間</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Amazon EBS 磁碟區所佔用的儲存容量</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 16 題</p><p class="exp">AWS 計價建立在運算、儲存與資料傳出三大基礎上，而資料傳入（data transfer in）在大多數服務中不另外收費，因此 B 正確。A 的資料傳出到網際網路會依流量計費；C 的執行個體運算時間與 D 的 EBS 儲存容量都是標準計費項目。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 16 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c402" class="concept">
+<p class="eyebrow">領域四・4.2　｜　相關題號 Q17、Q89、Q90、Q91、Q92</p>
+<h2>EC2 購買選項</h2>
+<ul class="pts">
+<li>On-Demand：無承諾、用量不確定（Q89）；Spot：可中斷的批次工作、最便宜（Q90）；Reserved Instances 與 Savings Plans：1 或 3 年承諾、穩定負載（Q17、Q91）；Dedicated Hosts：以插槽與核心計價的自帶授權（Q92）。</li>
+<li>Savings Plans 承諾「每小時消費金額」；RI 承諾特定執行個體配置。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q90／Q92</aside>
+</section>
+<section id="c402-d1" class="question">
+<p class="eyebrow">領域四・4.2 EC2 購買選項　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司採購的商用軟體授權是以實體伺服器的插槽（socket）與核心數計算，必須在專屬的實體主機上執行，而且稽核時需要能說明授權的使用狀況。最適合的選項是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Spot Instances</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Dedicated Hosts</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">共用租用（shared tenancy）的 Reserved Instances</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Fargate</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 92 題</p><p class="exp">Dedicated Hosts 讓客戶取得整台專屬的實體伺服器，並能看到插槽與核心等實體屬性，因此可支援以實體規格計價的既有軟體授權（自帶授權）。Spot 與共用租用的 Reserved Instances 都在共用硬體上執行，無法滿足授權要求；AWS Fargate 用於執行容器，與實體主機授權無關。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 92 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c402-d2" class="question">
+<p class="eyebrow">領域四・4.2 EC2 購買選項　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某媒體公司的影像轉檔工作可以在任何時段執行，若中途被中斷也可以重新開始。若要以最低的運算成本完成這項工作，最適合的計價模式是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">On-Demand Instances</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Spot Instances</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Reserved Instances</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">Dedicated Hosts</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 90 題</p><p class="exp">Spot Instances 使用 AWS 閒置的運算容量，價格通常遠低於 On-Demand，代價是容量被收回時執行個體會被中斷，因此最適合具容錯能力、可重試的批次工作。On-Demand 成本較高；Reserved Instances 需要長期承諾，不符合臨時性的批次需求；Dedicated Hosts 成本最高且用途不同。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 90 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c403" class="concept">
+<p class="eyebrow">領域四・4.3　｜　相關題號 Q93、Q94</p>
+<h2>成本最佳化的做法</h2>
+<ul class="pts">
+<li>題庫解析所稱的「成本最佳化四大支柱」為：調整規格（right size）、增加彈性（不用時關機）、選擇合適計價模式、最佳化儲存。這是課程用的分類，與 Well-Architected 的六大支柱是不同層次，教學時要分開說明（另見第六節）。</li>
+<li>順序：先 right size，再購買長期承諾，避免把浪費鎖定三年（Q93）。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q93／Q94</aside>
+</section>
+<section id="c403-d1" class="question">
+<p class="eyebrow">領域四・4.3 成本最佳化的做法　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊要降低 Amazon EC2 的整體支出。依照成本最佳化的四大支柱，下列哪兩項做法正確？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">在非上班時間自動關閉開發與測試環境的執行個體</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">一律選用規格最大的執行個體類型，以避免任何效能問題</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">刪除未掛載且確定不再需要的 EBS 磁碟區與過期快照</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">將所有工作負載一律改用 On-Demand 計價以取得折扣</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">關閉 Amazon CloudWatch 監控以節省監控費用</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 94 題</p><p class="exp">「增加彈性」指的是在不需要時關閉資源，開發測試環境於夜間與假日關機是典型做法；「最佳化儲存」則包含清理孤兒磁碟區與過期快照。一律選用最大規格違反 right size；On-Demand 是單價最高的模式而非折扣模式；關閉監控會讓團隊失去判斷使用率的依據，反而不利於成本最佳化。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>題幹與解析所說「成本最佳化四大支柱」（right size、增加彈性、最佳計價模式、最佳化儲存）不是 Well-Architected Framework 的支柱；本次未查到此四分法的 AWS 官方出處。請勿與 Well-Architected 六大支柱混淆。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 94 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c403-d2" class="question">
+<p class="eyebrow">領域四・4.3 成本最佳化的做法　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某公司檢視 Amazon CloudWatch 指標後，發現一群 EC2 執行個體長期的 CPU 使用率僅約 5%，記憶體用量也偏低。依照成本最佳化的四大支柱，第一步最應該採取的行動是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">立刻購買三年期的 Reserved Instances</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">將執行個體調整為規格較小的執行個體類型（right size）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">把執行個體改為 Dedicated Hosts</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">增加執行個體附加的 EBS 磁碟區容量</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 93 題</p><p class="exp">成本最佳化的第一支柱是 right size，先依實際使用率把資源調整到合適的規格，避免長期為用不到的容量付費。在尚未調整規格前就購買長期保留，等於把浪費鎖定三年；改用 Dedicated Hosts 會提高成本；增加磁碟容量與 CPU 閒置無關。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>題幹與解析所說「成本最佳化四大支柱」（right size、增加彈性、最佳計價模式、最佳化儲存）不是 Well-Architected Framework 的支柱；本次未查到此四分法的 AWS 官方出處。請勿與 Well-Architected 六大支柱混淆。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 93 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c404" class="concept">
+<p class="eyebrow">領域四・4.4　｜　相關題號 Q20、Q21</p>
+<h2>AWS Free Tier（2025 年 7 月起的新制）</h2>
+<ul class="pts">
+<li>2025 年 7 月起的新帳戶（題目寫 7 月 15 日，AWS 公告發布於 7 月 16 日）：註冊得 100 美元抵用金，完成指定活動可再得最多 100 美元（合計最高 200 美元）；免費方案在註冊後 6 個月或抵用金用完時結束，以先到者為準；另有 30 多項持續免費服務。</li>
+<li>舊教材常寫「12 個月免費」，那是舊制，教學時要提醒學生題目可能以新舊任一版本出題。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q20／Q21</aside>
+</section>
+<section id="c404-d1" class="question">
+<p class="eyebrow">領域四・4.4 AWS Free Tier（2025 年 7 月起的新制）　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">新客戶選擇 AWS Free Plan，若未提前用完抵用金，免費方案最長可持續多久？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">一個月</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">六個月</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">十二個月</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">永久</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 21 題</p><p class="exp">新版 Free Plan 最長六個月，或在抵用金用完時提前結束。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>本題採 2025 年 7 月起的新版 Free Tier，答案與 AWS 公告一致。舊制「12 個月免費」仍常見於舊教材與網路資料，請依題幹日期與用語判斷。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 21 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c404-d2" class="question">
+<p class="eyebrow">領域四・4.4 AWS Free Tier（2025 年 7 月起的新制）　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">2025 年 7 月 15 日起建立的新 AWS 帳戶，哪些敘述符合新版 Free Tier？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">可使用符合條件的持續免費服務用量</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">終身免費使用所有 AWS 服務且無用量上限</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">新客戶可獲得最高 200 美元抵用金</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">依客戶年度營收比例給予的免費額度</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">僅提供給 Enterprise Support 客戶的專屬免費額度</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 20 題</p><p class="exp">新版 Free Tier 提供符合條件的持續免費用量及最高 200 美元抵用金；免費帳戶方案最長六個月，並受額度與服務限制。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>本題採 2025 年 7 月起的新版 Free Tier，答案與 AWS 公告一致。舊制「12 個月免費」仍常見於舊教材與網路資料，請依題幹日期與用語判斷。（題目寫 7 月 15 日，AWS 公告發布於 7 月 16 日。）</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 20 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c405" class="concept">
+<p class="eyebrow">領域四・4.5　｜　相關題號 Q19、Q25、Q26、Q27</p>
+<h2>成本估算與分析工具：Pricing Calculator、Budgets、Cost Explorer</h2>
+<ul class="pts">
+<li>依時間軸分工：部署前估算 → Pricing Calculator（Q19）；設門檻、發警示 → Budgets（Q25）；看歷史趨勢、做預測 → Cost Explorer（Q26）。Q27 正是兩者的直接比較題。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q19／Q27</aside>
+</section>
+<section id="c405-d1" class="question">
+<p class="eyebrow">領域四・4.5 成本估算與分析工具：Pricing Calculator、Budgets、Cost Explorer　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列關於 AWS Budgets 與 AWS Cost Explorer 的比較，何者正確？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">兩者功能完全相同，只是操作介面不同</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Budgets 著重設定門檻並在接近或超出時發出警示；AWS Cost Explorer 著重視覺化分析歷史費用與用量並進行預測</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Cost Explorer 可設定預算警示，AWS Budgets 只能呈現圖表</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Budgets 僅能用於 Amazon EC2 的費用管理</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 27 題</p><p class="exp">兩者分工明確，Budgets 負責「設門檻、發警示」，Cost Explorer 負責「看趨勢、做預測」，因此 B 正確。A 忽略兩者用途差異；C 把兩者角色對調；D 的適用範圍描述過窄。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 27 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c405-d2" class="question">
+<p class="eyebrow">領域四・4.5 成本估算與分析工具：Pricing Calculator、Budgets、Cost Explorer　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某團隊尚未在 AWS 上建立任何資源，但想先估算新系統每月的費用，並產生一份可分享給主管審閱的估算報告。應使用下列哪一項工具？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">AWS Cost Explorer</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">AWS Pricing Calculator</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">AWS Budgets</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">AWS Cost and Usage Report</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 19 題</p><p class="exp">AWS Pricing Calculator 可在尚未部署資源前，依規劃的服務組態估算費用並儲存、分享估算結果，因此 B 正確。A、C、D 都必須以帳戶中已經發生的實際用量為基礎，無法用於尚未建立資源的事前估算。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 19 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c406" class="concept">
+<p class="eyebrow">領域四・4.6　｜　相關題號 Q22、Q23、Q24</p>
+<h2>AWS Organizations 合併計費</h2>
+<ul class="pts">
+<li>單一帳單（Q22）；用量合併計算，較易達到分級折扣門檻（Q23）；付款帳戶仍可檢視各成員帳戶明細（Q24）。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q23</aside>
+</section>
+<section id="c406-d1" class="question">
+<p class="eyebrow">領域四・4.6 AWS Organizations 合併計費　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">某企業導入 AWS Organizations 合併計費之後，除了帳單變成一份之外，最主要的成本效益是什麼？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">所有成員帳戶使用的資源都變成免費</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">各帳戶的用量可合併計算，較容易達到分級定價的量級折扣門檻</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">系統會自動將所有執行個體轉換為 Spot Instances</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">所有資料傳出費用一律免除</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">B</p><p class="src">出處：題庫 B1 第 23 題</p><p class="exp">合併計費會把組織內各帳戶的用量加總，較容易跨過分級定價的折扣門檻，讓整體單價下降，因此 B 正確。A、D 都與實際計費方式不符；C 不會自動發生，且 Spot 有中斷風險。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 23 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c407" class="concept">
+<p class="eyebrow">領域四・4.7　｜　相關題號 Q28</p>
+<h2>成本分攤標籤</h2>
+<ul class="pts">
+<li>標籤是鍵值配對；必須在帳單主控台啟用為成本分攤標籤後才會出現在成本報告；不會自動套用到既有資源。</li>
+</ul>
+<p class="foot">接下來：示範題 1 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q28</aside>
+</section>
+<section id="c407-d1" class="question">
+<p class="eyebrow">領域四・4.7 成本分攤標籤　｜　示範題 1 / 1</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">複選題</p><p class="tag">難易度：難</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">下列關於 AWS 成本分攤標籤（cost allocation tags）的敘述，哪兩項正確？（選兩項）</p>
+<div class="opt"><p class="ol">A</p><p class="ot">標籤必須先在帳單主控台啟用為成本分攤標籤，才會出現在成本報告中</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">標籤一旦建立之後就無法再修改或移除</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">標籤由鍵（key）與值（value）兩部分組成</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">新建立的標籤會自動套用到帳戶中所有既有資源</p></div>
+<div class="opt"><p class="ol">E</p><p class="ot">標籤只能用於 Amazon S3 儲存貯體</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">A、C</p><p class="src">出處：題庫 B1 第 28 題</p><p class="exp">標籤是鍵值配對，且必須在帳單主控台啟用為成本分攤標籤後才會反映在成本報告中，因此 A 與 C 正確。B 標籤可隨時修改；D 標籤需逐一套用，不會自動回溯既有資源；E 標籤可用於多數 AWS 資源，不限 S3。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 28 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="c408" class="concept">
+<p class="eyebrow">領域四・4.8　｜　相關題號 Q29、Q30</p>
+<h2>AWS Support 方案與 Trusted Advisor</h2>
+<ul class="pts">
+<li>現行方案：Basic（無技術支援案件）、Business Support+（全天候技術支援）、Enterprise Support、Unified Operations；舊方案 Developer、Business、Enterprise On-Ramp 將於 2027 年 1 月 1 日終止（同 A1、A2）。</li>
+<li>Trusted Advisor 類別：成本最佳化、效能、安全性、容錯能力、服務配額（官方文件寫作 Service limits）、卓越營運。</li>
+</ul>
+<p class="foot">接下來：示範題 2 題（作答前不顯示題號）</p>
+<aside>代表題（講師備課用）：Q29／Q30</aside>
+</section>
+<section id="c408-d1" class="question">
+<p class="eyebrow">領域四・4.8 AWS Support 方案與 Trusted Advisor　｜　示範題 1 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：易</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">AWS Trusted Advisor 的檢查類別「不」包含下列哪一項？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">成本最佳化（Cost optimization）</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">安全性（Security）</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">應用程式原始碼品質（Source code quality）</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">服務配額（Service quotas）</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 30 題</p><p class="exp">Trusted Advisor 的檢查類別為成本最佳化、效能、安全性、容錯、服務配額與卓越營運，不含原始碼品質，因此 C 正確。A、B、D 都是其中的類別（AWS 文件已將 Service limits 更名為 Service quotas，並新增 Operational Excellence）。</p></div>
+<div class="note fragment"><h3>講師註記</h3><p>題庫原解析說 AWS 已將 Service limits 更名為 Service quotas，但 AWS Trusted Advisor 檢查參考文件的類別名稱仍為「Service limits」，檢查內容就是服務配額。答案 C 不受影響。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 30 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處，再按一下顯示講師註記。</aside>
+</section>
+<section id="c408-d2" class="question">
+<p class="eyebrow">領域四・4.8 AWS Support 方案與 Trusted Advisor　｜　示範題 2 / 2</p>
+<div class="qhead"><h2 class="qnum">示範題</h2><p class="tag">單選題</p><p class="tag">難易度：中</p></div>
+<div class="qwrap">
+<div class="qleft">
+<p class="stem">新 AWS 客戶的正式環境需要全天候電話或聊天技術支援。至少應選擇哪個現行方案？</p>
+<div class="opt"><p class="ol">A</p><p class="ot">Basic</p></div>
+<div class="opt"><p class="ol">B</p><p class="ot">Enterprise Support</p></div>
+<div class="opt"><p class="ol">C</p><p class="ot">Business Support+</p></div>
+<div class="opt"><p class="ol">D</p><p class="ot">不需購買支援方案，改買 Reserved Instances 即可</p></div>
+</div>
+<div class="qright">
+<div class="ans fragment"><h3>答案</h3><p class="big">C</p><p class="src">出處：題庫 B1 第 29 題</p><p class="exp">Business Support+ 提供全天候技術支援；Basic 不含技術支援案件，Enterprise 為更高階方案，RI 並非支援方案。</p></div>
+</div>
+</div>
+<aside>本題為題庫 B1 第 29 題（畫面上要到公布答案才會顯示題號）。先讓學生作答，按一下顯示答案與出處。</aside>
+</section>
+<section id="flags" class="accent">
+<p class="eyebrow">講師註記總覽</p>
+<h2>9 題附講師註記，沒有一題需要改答案</h2>
+<table class="t">
+<tr><th>題號</th><th>狀況</th><th>作答</th><th>教學處理</th></tr>
+<tr><td>Q35</td><td>題幹開頭一句洩漏答案</td><td>B</td><td>呈現時已刪除該句</td></tr>
+<tr><td>Q39</td><td>題幹與選項 D 的 Region 不一致</td><td>B</td><td>直接說明 S3 屬於 Region 層級</td></tr>
+<tr><td>Q74、Q75</td><td>NAT gateway 新增 regional 可用性（2025-11）</td><td>依題庫</td><td>註明題目指傳統 zonal NAT gateway</td></tr>
+<tr><td>Q30</td><td>解析誤稱 Service limits 已更名</td><td>C</td><td>以官方名稱 Service limits 為準</td></tr>
+<tr><td>Q20、Q21</td><td>新版 Free Tier（2025-07）</td><td>依題庫</td><td>新舊制度對照</td></tr>
+<tr><td>Q93、Q94</td><td>「成本最佳化四大支柱」非 WA 支柱</td><td>依題庫</td><td>與六大支柱明確區分</td></tr>
+</table>
+<p class="foot">查證來源見互動講義「補充範圍與來源」頁。</p>
+<aside>此頁會顯示題號，建議在全部示範題講解完後再播放。</aside>
+</section>
+<section id="gaps" class="concept">
+<p class="eyebrow">題庫未涵蓋的範圍</p>
+<h2>考前還要補的主題</h2>
+<ul class="pts">
+<li>儲存：S3 儲存類別、EBS 磁碟區類型與快照、EFS、FSx、Storage Gateway、AWS Backup（A2 已涵蓋）。</li>
+<li>資料庫：RDS、Aurora、DynamoDB、ElastiCache、Redshift、資料庫遷移（A2 已涵蓋）。</li>
+<li>監控與擴展：CloudWatch、Elastic Load Balancing、EC2 Auto Scaling（A2 已涵蓋）。</li>
+<li>混合連線：Site-to-Site VPN、Direct Connect、Transit Gateway、VPC peering（A1 已涵蓋）。</li>
+<li>分析、整合與 AI/ML：Kinesis、Athena、QuickSight、SQS、SNS、EventBridge、SageMaker AI、Bedrock 等（A2 部分涵蓋）。</li>
+<li>安全：IAM Identity Center、Amazon Detective、AWS Security Hub、AWS Config 規則。</li>
+<li>支援資源：AWS Marketplace、AWS Partner Network、AWS Professional Services、AWS re:Post、AWS Health Dashboard。</li>
+</ul>
+<aside>依考試指南列出，屬教材規劃建議，並非題庫內容。</aside>
+</section>
+</div>
+<div id="notes" hidden></div>
+<div id="ui">
+  <a href="../">← 回互動講義</a>
+  <button id="prev" type="button" aria-label="上一步">◀</button>
+  <button id="next" type="button" aria-label="下一步">▶</button>
+  <span id="count"></span>
+  <select id="jump" aria-label="跳到段落"></select>
+  <span class="sp"></span>
+  <span>← → 切換・空白鍵顯示答案・N 講者備註・F 全螢幕</span>
+  <button id="nbtn" type="button">備註</button>
+  <button id="fbtn" type="button">全螢幕</button>
+</div>
+<script>
+const SECTIONS=[{"start": "cover", "description": "開場：課程地圖與題庫分布"}, {"start": "d1", "description": "領域一 雲端概念"}, {"start": "d2", "description": "領域二 安全與合規"}, {"start": "d3", "description": "領域三 雲端技術與服務"}, {"start": "d4", "description": "領域四 計費、定價與支援"}, {"start": "flags", "description": "收尾：講師註記總覽與題庫未涵蓋的範圍"}];
+const S=[...document.querySelectorAll('#stage>section')];
+const stage=document.getElementById('stage');
+let i=0;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`scale(${s}) translate(-50%,-50%)`;}
+// shrink text on slides whose content would overflow the 1920x1080 frame
+function fitSlide(sec){if(sec.dataset.fit)return;sec.dataset.fit=1;for(const c of ['dense','denser','densest']){if(sec.scrollHeight<=sec.clientHeight+2)break;sec.classList.add(c);}}
+function frags(){return [...S[i].querySelectorAll('.fragment')];}
+function show(n,fromEnd){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>s.classList.toggle('cur',k===i));
+  fitSlide(S[i]);
+  frags().forEach(f=>f.classList.toggle('visible',!!fromEnd));
+  document.getElementById('count').textContent=`${i+1} / ${S.length}`;
+  document.getElementById('prog').style.width=((i+1)/S.length*100)+'%';
+  history.replaceState(null,'','#/'+S[i].id);
+  const a=S[i].querySelector('aside');const nb=document.getElementById('notes');nb.innerHTML=a?'<b>講者備註</b><br>'+a.innerHTML:'（本頁無備註）';
+  let sec=0;SECTIONS.forEach((x,k)=>{const at=S.findIndex(s=>s.id===x.start);if(at<=i)sec=k});document.getElementById('jump').value=sec;
+  hint();
+}
+function hint(){S.forEach(s=>s.querySelector('.hint-adv')?.remove());const f=frags();if(f.length&&f.some(x=>!x.classList.contains('visible'))){const h=document.createElement('div');h.className='hint-adv';h.textContent='按一下顯示答案 ▸';S[i].appendChild(h);}}
+function next(){const f=frags().find(x=>!x.classList.contains('visible'));if(f){f.classList.add('visible');hint();}else if(i<S.length-1)show(i+1);}
+function prev(){const v=frags().filter(x=>x.classList.contains('visible'));if(v.length){v[v.length-1].classList.remove('visible');hint();}else if(i>0)show(i-1,true);}
+document.getElementById('jump').innerHTML=SECTIONS.map((x,k)=>`<option value="${k}">${x.description}</option>`).join('');
+document.getElementById('jump').onchange=e=>show(S.findIndex(s=>s.id===SECTIONS[+e.target.value].start));
+document.getElementById('next').onclick=next;document.getElementById('prev').onclick=prev;
+const toggleNotes=()=>{const n=document.getElementById('notes');n.hidden=!n.hidden};
+const fs=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+document.getElementById('nbtn').onclick=toggleNotes;document.getElementById('fbtn').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);
+  else if(e.key==='n'||e.key==='N')toggleNotes();else if(e.key==='f'||e.key==='F')fs();});
+stage.addEventListener('click',e=>{const r=stage.getBoundingClientRect();(e.clientX<r.left+r.width*0.25)?prev():next();});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)(dx<0?next:prev)();tx=null});
+addEventListener('resize',fit);fit();
+const start=location.hash.match(/^#\/(.+)/);show(start?Math.max(0,S.findIndex(s=>s.id===start[1])):0);
+</script>
+</body>
+</html>
