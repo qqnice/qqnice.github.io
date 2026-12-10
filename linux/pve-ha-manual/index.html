@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>選課系統不能停 實作手冊</title>
+<meta name="description" content="Proxmox VE 單機 VM 備援實作手冊：用 keepalived 浮動 IP 與 nginx 讓兩台網頁伺服器互相接手，含網路架構圖、PVE 介面點選路徑、可複製指令與故障演練。">
+<meta name="claude:search" content="Proxmox VE 單機 VM 備援的學生實作手冊，用 keepalived 浮動 IP 與 nginx 讓兩台網頁伺服器互相接手，並用 port forwarding 讓外部電腦連入。學生照著步驟在 PVE 網頁介面建立範本、複製 VM、設定固定 IP，再做故障演練。頁面有可切換的網路架構圖、模擬 PVE 介面的點選路徑圖、可複製的指令、常見錯誤與教師提示，類似實驗課講義或 lab manual。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap">
+<p style="margin:0 0 12px"><a href="../" style="display:inline-block;font-size:14px;font-weight:600;color:#e6f5c8;text-decoration:none;border:1px solid #4f8f80;padding:4px 12px;border-radius:999px">← 返回 Linux 教學專區</a></p>
+<h1>選課系統不能停：在一台 PVE 裡做出網站備援</h1>
+<p>給學生照做的完整實作手冊。第一部分建立基礎環境與 Ubuntu 範本；第二部分重現單點故障，再用 keepalived 浮動 IP 讓 web2 自動接手，最後做故障演練。PVE 的設定全部用網頁介面點選，VM 內部的 Linux 設定才用指令。</p>
+<div class="facts">
+<div><b>10.24.4.114</b><span>PVE-1 對外位址（vmbr0）</span></div>
+<div><b>192.168.100.1</b><span>內網閘道（vmbr1）</span></div>
+<div><b>.10 / .11</b><span>web1 / web2 固定 IP</span></div>
+<div><b>.100</b><span>浮動 IP（VIP）</span></div>
+<div><b>:80 → DNAT</b><span>學生電腦連入方式</span></div>
+</div>
+<div class="route">
+<div class="seg" role="group" aria-label="切換架構圖情境">
+<button type="button" data-s="p1" aria-pressed="true">階段一：單機上線</button>
+<button type="button" data-s="p1f" aria-pressed="false">階段一：web1 當機</button>
+<button type="button" data-s="p2" aria-pressed="false">階段二：加入備援</button>
+<button type="button" data-s="p2f" aria-pressed="false">階段二：web1 當機</button>
+</div>
+<div class="dia">
+<svg id="dia" data-s="p1" viewBox="0 0 960 360" role="img" aria-label="網路架構圖：學生電腦經 PVE-1 的 port forwarding 連到 web1 或 web2">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e6f5c8"/></marker>
+</defs>
+<!-- student pc -->
+<g transform="translate(18,118)">
+<rect x="0" y="0" width="150" height="96" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<rect x="14" y="12" width="122" height="54" rx="3" fill="#00463c"/>
+<text x="75" y="44" text-anchor="middle" class="mono" style="font-size:12px;fill:#e6f5c8">http://10.24.4.114</text>
+<rect x="55" y="96" width="40" height="10" fill="#0d5a4d"/>
+<rect x="35" y="106" width="80" height="6" rx="3" fill="#0d5a4d"/>
+<text x="75" y="138" text-anchor="middle">學生電腦</text>
+<text x="75" y="157" text-anchor="middle" class="sm mono">10.24.4.x</text>
+</g>
+<!-- PVE box -->
+<rect x="210" y="28" width="380" height="304" rx="12" fill="#0a3f37" stroke="#4f8f80" stroke-dasharray="6 5"/>
+<text x="228" y="56" style="font-weight:700">PVE-1 主機</text>
+<text x="572" y="56" text-anchor="end" class="sm">Web UI 在 :8006，不佔用 :80</text>
+<rect x="232" y="128" width="120" height="78" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<text x="292" y="158" text-anchor="middle">vmbr0</text>
+<text x="292" y="180" text-anchor="middle" class="sm mono">10.24.4.114</text>
+<rect x="376" y="128" width="88" height="78" rx="8" fill="#e6f5c8"/>
+<text x="420" y="160" text-anchor="middle" style="fill:#00463c;font-weight:700">DNAT</text>
+<text x="420" y="182" text-anchor="middle" class="mono" style="fill:#00463c;font-size:13px">:80 →</text>
+<rect x="488" y="128" width="84" height="78" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<text x="530" y="158" text-anchor="middle">vmbr1</text>
+<text x="530" y="180" text-anchor="middle" class="sm mono">.1</text>
+<text x="400" y="246" text-anchor="middle" class="sm">PREROUTING 規則寫在 vmbr1 的 post-up</text>
+<text id="dst" x="400" y="268" text-anchor="middle" class="mono" style="font-size:14px;fill:#e6f5c8">目的地 192.168.100.10:80</text>
+<!-- VIP -->
+<g id="vip">
+<rect x="618" y="146" width="118" height="44" rx="22" fill="#ff6f59"/>
+<text x="677" y="166" text-anchor="middle" style="font-weight:700;font-size:14px">VIP</text>
+<text x="677" y="183" text-anchor="middle" class="mono" style="font-size:12.5px">.100</text>
+</g>
+<!-- web1 -->
+<g id="w1">
+<rect x="784" y="44" width="160" height="110" rx="10" fill="#0d5a4d" stroke="#e6f5c8" stroke-width="2"/>
+<rect x="800" y="62" width="128" height="10" rx="3" fill="#4f8f80"/><rect x="800" y="78" width="128" height="10" rx="3" fill="#4f8f80"/>
+<circle cx="914" cy="67" r="3" fill="#7be08a"/><circle cx="914" cy="83" r="3" fill="#7be08a"/>
+<text x="864" y="116" text-anchor="middle" style="font-weight:700">web1</text>
+<text x="864" y="138" text-anchor="middle" class="sm mono" id="w1t">.10 · nginx</text>
+<g id="x1" class="hide"><path d="M820 54L908 146M908 54L820 146" stroke="#ff6f59" stroke-width="7" stroke-linecap="round"/></g>
+</g>
+<!-- web2 -->
+<g id="w2">
+<rect x="784" y="206" width="160" height="110" rx="10" fill="#0d5a4d" stroke="#4f8f80" stroke-width="2"/>
+<rect x="800" y="224" width="128" height="10" rx="3" fill="#4f8f80"/><rect x="800" y="240" width="128" height="10" rx="3" fill="#4f8f80"/>
+<circle cx="914" cy="229" r="3" fill="#7be08a"/><circle cx="914" cy="245" r="3" fill="#7be08a"/>
+<text x="864" y="278" text-anchor="middle" style="font-weight:700">web2</text>
+<text x="864" y="300" text-anchor="middle" class="sm mono" id="w2t">.11 · BACKUP</text>
+</g>
+<!-- flows -->
+<path class="flow" d="M170 167H230" marker-end="url(#ar)"/>
+<path class="flow" d="M352 167H374" marker-end="url(#ar)"/>
+<path class="flow" d="M464 167H486" marker-end="url(#ar)"/>
+<path id="fA" class="flow" d="M572 160C680 160 700 100 780 100" marker-end="url(#ar)"/>
+<path id="fB" class="flow" d="M572 168H614" marker-end="url(#ar)"/>
+<path id="fC" class="flow" d="M736 160C760 150 760 104 780 102" marker-end="url(#ar)"/>
+<path id="fD" class="flow" d="M736 176C760 186 760 258 780 260" marker-end="url(#ar)"/>
+<path id="kv" d="M864 156V204" stroke="#ff6f59" stroke-width="2" stroke-dasharray="3 5" fill="none"/>
+<text id="kvt" x="874" y="186" class="sm" style="font-size:12px">VRRP 心跳</text>
+</svg>
+</div>
+<p id="cap" aria-live="polite"></p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="章節"><div class="scroll">
+<a href="#how">操作方式</a><a href="#plan">環境規劃</a><a href="#ui">介面導覽</a><a href="#partA">第一部分 基礎環境</a><a href="#story">情境題目</a><a href="#s1">階段一</a><a href="#s2">階段二</a><a href="#s3">階段三 演練</a><a href="#trouble">常見錯誤</a><a href="#teacher">教師手冊</a>
+</div></nav>
+
+<main>
+<section class="band" id="how"><div class="wrap">
+<h2>為什麼 PVE 用網頁介面，VM 裡面用指令</h2>
+<p class="lead">這份手冊照老師的想法分成兩種操作方式。學生要能說出「這一步是在哪一台機器上做」，這是本課最常出錯的地方。</p>
+<div class="two">
+<div class="ok"><b>PVE 網頁介面（點選）</b>建立 VM、上傳 ISO、複製、轉範本、開關機、看網路設定。這些都有圖形介面，親手點過一次就會記得各功能放在哪一層。手冊每一步都附上點選路徑和介面示意圖。</div>
+<div class="tip"><b>指令（貼上執行）</b>Ubuntu Server 沒有圖形介面，VM 內的網路、nginx、keepalived 只能用指令。PVE 介面也沒有 port forwarding 的功能，所以 DNAT 規則要到 <b>PVE-1 › Shell</b> 改設定檔。指令都附有逐行說明，學生要讀懂再貼。</div>
+</div>
+<p>每段指令上方都標示在哪裡執行：</p>
+<div class="tbl"><table>
+<thead><tr><th>標示</th><th>在哪裡</th><th>怎麼打開</th><th>能不能貼上</th></tr></thead>
+<tbody>
+<tr><td><b>PVE Shell</b></td><td>PVE-1 主機本身，身分是 root</td><td>左側點 PVE-1，中間選單點 Shell</td><td>可以，Ctrl+Shift+V 或按右鍵</td></tr>
+<tr><td><b>VM Console</b></td><td>某一台 VM 的螢幕</td><td>左側點該 VM，中間選單點 Console</td><td>不行，只能手打。只在安裝系統時使用</td></tr>
+<tr><td><b>Windows cmd</b></td><td>學生自己的電腦</td><td>Win+R 輸入 cmd</td><td>可以</td></tr>
+<tr><td><b>VM（SSH）</b></td><td>從 cmd 用 SSH 跳板連進 VM</td><td><code>ssh -J jump@10.24.4.114 student@192.168.100.X</code></td><td>可以，主要的工作方式</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>環境規劃：先把位址表抄在筆記上</h2>
+<p class="lead">所有步驟都依照這張表。IP 打錯一個數字，後面就全部連不到，所以每次輸入前都對照一次。</p>
+<div class="tbl"><table>
+<thead><tr><th>項目</th><th class="m">位址 / 名稱</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>PVE 網頁介面</td><td class="m">https://10.24.4.114:8006</td><td>帳號 root，Realm 選 Linux PAM</td></tr>
+<tr><td>SSH 跳板帳號</td><td class="m">jump@10.24.4.114</td><td>老師事先在 PVE 建立，只用來轉接，不能管理主機</td></tr>
+<tr><td>內網網段</td><td class="m">192.168.100.0/24</td><td>vmbr1，外面看不到，沒有 DHCP</td></tr>
+<tr><td>閘道 / DNS</td><td class="m">192.168.100.1 / 8.8.8.8</td><td>每台 VM 都填一樣的</td></tr>
+<tr><td>VM 900 tpl-ubuntu</td><td class="m">192.168.100.9</td><td>範本母機，做完轉成範本</td></tr>
+<tr><td>VM 909 base-ubuntu</td><td class="m">（關機保存）</td><td>母機的可開機備份，日後要改範本時使用</td></tr>
+<tr><td>VM 101 web1</td><td class="m">192.168.100.10</td><td>主要網頁伺服器</td></tr>
+<tr><td>VM 102 web2</td><td class="m">192.168.100.11</td><td>備援網頁伺服器</td></tr>
+<tr><td>浮動 IP（VIP）</td><td class="m">192.168.100.100</td><td>由 keepalived 管理，平常在 web1 身上</td></tr>
+<tr><td>VM 內的帳號</td><td class="m">student</td><td>安裝 Ubuntu 時建立，有 sudo 權限</td></tr>
+</tbody></table></div>
+<div class="warn"><b>為什麼不用 DHCP？</b>vmbr1 沒有 DHCP 伺服器。上次試做時，安裝 Ubuntu 選了自動取得 IP，結果 VM 沒有 IPv4，套件下載逾時，SSH 出現 No route to host。這次安裝時一律手動填固定 IP。</div>
+</div></section>
+
+<section class="band" id="ui"><div class="wrap">
+<h2>PVE 網頁介面導覽：四個區塊，由左往右點</h2>
+<p class="lead">PVE 的操作永遠是同一個順序：先在左側樹狀圖選「對象」，再在中間選單選「功能」，右邊才會出現設定畫面。手冊裡的路徑就是照這個順序寫的。</p>
+<figure>
+<div class="mk" id="m-ui"></div>
+<ul class="legend">
+<li><b>1</b>頂端列：Create VM 建立虛擬機、Create CT 建立容器、右上角是登入帳號</li>
+<li><b>2</b>左側樹狀圖（Server View）：Datacenter › PVE-1 › VM 與儲存空間</li>
+<li><b>3</b>中間選單：依照左側選的對象改變</li>
+<li><b>4</b>內容區：上方一排是動作按鈕</li>
+<li><b>5</b>底部 Tasks：每個操作的紀錄，失敗時雙擊看原因</li>
+</ul>
+<figcaption>示意圖，依 Proxmox VE 8.4 介面繪製，位置與實際畫面相同，顏色經過簡化。</figcaption>
+</figure>
+<div class="tbl"><table>
+<thead><tr><th>左側點選</th><th>代表什麼</th><th>本課會用到的中間選單</th></tr></thead>
+<tbody>
+<tr><td><b>Datacenter</b></td><td>整個叢集的全域設定</td><td>Permissions（老師開帳號用）、Firewall</td></tr>
+<tr><td><b>PVE-1</b></td><td>實體主機</td><td>Shell、System › Network</td></tr>
+<tr><td><b>101 (web1)</b></td><td>一台 VM</td><td>Summary、Console、Hardware、Options</td></tr>
+<tr><td><b>local (PVE-1)</b></td><td>儲存空間（/var/lib/vz）</td><td>ISO Images</td></tr>
+<tr><td><b>localnetwork (PVE-1)</b></td><td>網路區域</td><td>只能查看，本課不用</td></tr>
+</tbody></table></div>
+<div class="tip"><b>VM 圖示的意義</b>綠色三角形是執行中，灰色螢幕是關機，螢幕疊一張紙是範本。範本不能開機，只能拿來複製。</div>
+</div></section>
+
+<section class="band" id="partA" style="background:var(--panel)"><div class="wrap">
+<h2>第一部分：建立基礎環境與 Ubuntu 範本</h2>
+<p class="lead">目標是做出一台「乾淨、固定 IP、可以 SSH」的 Ubuntu 範本 VM 900。之後的 web1、web2 都從它複製，所以這一部分做得越仔細，後面越順。預計 90 分鐘，大部分時間在等安裝。</p>
+
+<div class="step" id="a1">
+<h3><span class="sid">A1</span>登入 PVE 網頁介面<label class="done"><input type="checkbox" data-k="a1">完成</label></h3>
+<ol>
+<li>瀏覽器打開 <code>https://10.24.4.114:8006</code>。</li>
+<li>出現「您的連線不是私人連線」，按 <b>進階</b> › <b>繼續前往</b>。PVE 用的是自己簽的憑證，在校內網路這是正常的。</li>
+<li>User name 填 <code>root</code>，Realm 選 <b>Linux PAM standard authentication</b>，Language 可選 Chinese (Traditional)，但本手冊用英文介面的名稱。</li>
+<li>出現「No valid subscription」視窗，按 <b>OK</b> 關掉。這是沒買訂閱的提醒，不影響使用。</li>
+</ol>
+<div class="ok"><b>確認</b>左側看得到 Datacenter › PVE-1，頂端顯示 Virtual Environment 8.4.21。</div>
+</div>
+
+<div class="step" id="a2">
+<h3><span class="sid">A2</span>檢查網路：vmbr0、vmbr1、NAT 都在<label class="done"><input type="checkbox" data-k="a2">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>System</span><i>›</i><span>Network</span></div>
+<figure><div class="mk" id="m-net"></div>
+<ul class="legend"><li><b>1</b>左側點 PVE-1</li><li><b>2</b>中間點 System 下面的 Network</li><li><b>3</b>vmbr0 帶 10.24.4.114/24，閘道 10.24.4.254</li><li><b>4</b>vmbr1 帶 192.168.100.1/24，Ports 是空的</li></ul></figure>
+<p>vmbr1 是 PVE 裡的虛擬交換器，VM 的網卡都插在它上面。它沒有接實體網卡，要靠 NAT 才能上網。網頁介面看不到 NAT，所以到 Shell 確認：</p>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>Shell</span></div>
+<figure><div class="mk" id="m-shell"></div>
+<ul class="legend"><li><b>1</b>左側點 PVE-1</li><li><b>2</b>中間點 Shell，右邊出現黑色終端機，已經是 root 身分</li></ul></figure>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code>ip -br a show vmbr1                        <span class="c"># 應看到 192.168.100.1/24</span>
+cat /proc/sys/net/ipv4/ip_forward          <span class="c"># 應顯示 1</span>
+iptables -t nat -S POSTROUTING             <span class="c"># 應有一行 MASQUERADE</span></code></pre></div>
+<div class="ok"><b>確認</b>三項都對才往下做。最後一項應出現：<code>-A POSTROUTING -s 192.168.100.0/24 -o vmbr0 -j MASQUERADE</code>。如果出現兩行一樣的，見<a href="#trouble">常見錯誤</a>第 3 項。</div>
+<div class="warn"><b>Shell 是主機的 root</b>這裡打錯指令會影響整台 PVE 和所有人的 VM。只執行手冊上的指令，不確定就先問老師。</div>
+</div>
+
+<div class="step" id="a3">
+<h3><span class="sid">A3</span>準備 Ubuntu Server ISO 並核對檔案<label class="done"><input type="checkbox" data-k="a3">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>local (PVE-1)</span><i>›</i><span>ISO Images</span></div>
+<figure><div class="mk" id="m-iso"></div>
+<ul class="legend"><li><b>1</b>左側點 local (PVE-1)</li><li><b>2</b>中間點 ISO Images</li><li><b>3</b>已經有 ISO 就直接用；沒有就按 Download from URL</li></ul></figure>
+<p>老師已經放好 ISO 的話，看清單有沒有 <code>ubuntu-…-live-server-amd64.iso</code>，有就跳到 A4。要自己下載時：</p>
+<ol>
+<li>按 <b>Download from URL</b>。</li>
+<li>URL 貼上 Ubuntu 官方的 Server ISO 連結（ubuntu.com/download/server 的 LTS 版），按 <b>Query URL</b>，File name 會自動填好。</li>
+<li>展開 <b>Advanced</b>，Hash algorithm 選 <b>SHA-256</b>，Checksum 貼上官方 <code>SHA256SUMS</code> 檔中同名 ISO 的那串值。</li>
+<li>按 <b>Download</b>，底部 Tasks 出現 TASK OK 就完成。核對失敗時 PVE 會自動刪掉檔案。</li>
+</ol>
+<div class="warn"><b>檔名不等於版本</b>上次試做的 ISO 檔名是 24.04.3，裝出來卻是 26.04.1。下載時填 Checksum，或在 PVE Shell 執行 <code>sha256sum /var/lib/vz/template/iso/*.iso</code> 和官方值比對。本手冊的指令在 Ubuntu 24.04 與 26.04 都適用。</div>
+</div>
+
+<div class="step" id="a4">
+<h3><span class="sid">A4</span>建立範本母機 VM 900<label class="done"><input type="checkbox" data-k="a4">完成</label></h3>
+<p>按右上角藍色的 <b>Create VM</b>，會出現八個頁籤的精靈。照下表逐頁填，沒寫到的欄位保持預設，每頁按 <b>Next</b>。</p>
+<figure><div class="mk" id="m-create"></div>
+<ul class="legend"><li><b>1</b>Network 頁籤</li><li><b>2</b>Bridge 一定要選 vmbr1，選成 vmbr0 VM 會跑到校園網路上</li><li><b>3</b>Model 選 VirtIO</li></ul></figure>
+<div class="tbl"><table class="stack">
+<thead><tr><th>頁籤</th><th>欄位</th><th>填入</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td>General</td><td>Node / VM ID / Name</td><td><code>PVE-1</code> / <code>900</code> / <code>tpl-ubuntu</code></td><td>900 號以後留給範本，容易辨認</td></tr>
+<tr><td>OS</td><td>Storage / ISO image</td><td><code>local</code> / 選 A3 的 ISO</td><td>本機只有 local，沒有 local-lvm</td></tr>
+<tr><td>OS</td><td>Guest OS</td><td>Type <code>Linux</code>，Version <code>6.x - 2.6 Kernel</code></td><td>預設值即可</td></tr>
+<tr><td>System</td><td>Qemu Agent</td><td>打勾</td><td>PVE 才能讀到 VM 的 IP、正常關機</td></tr>
+<tr><td>Disks</td><td>Storage / Disk size / Format</td><td><code>local</code> / <code>16</code> GiB / <code>QEMU image format (qcow2)</code></td><td>網站只需要很小的空間</td></tr>
+<tr><td>Disks</td><td>Discard</td><td>打勾</td><td>刪檔後釋放主機空間</td></tr>
+<tr><td>CPU</td><td>Sockets / Cores</td><td><code>1</code> / <code>2</code></td><td></td></tr>
+<tr><td>Memory</td><td>Memory (MiB)</td><td><code>2048</code></td><td>三台 VM 共用一台主機，不要給太多</td></tr>
+<tr><td>Network</td><td>Bridge / Model</td><td><code>vmbr1</code> / <code>VirtIO (paravirtualized)</code></td><td>接到內網；VM 內網卡名稱會是 ens18</td></tr>
+<tr><td>Confirm</td><td>Start after created</td><td>打勾，按 Finish</td><td></td></tr>
+</tbody></table></div>
+<div class="ok"><b>確認</b>左側出現 900 (tpl-ubuntu)，圖示是綠色三角形。</div>
+</div>
+
+<div class="step" id="a5">
+<h3><span class="sid">A5</span>在 Console 安裝 Ubuntu Server（用固定 IP）<label class="done"><input type="checkbox" data-k="a5">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>900 (tpl-ubuntu)</span><i>›</i><span>Console</span></div>
+<p>點進畫面後用鍵盤操作：方向鍵移動、Enter 確定、Tab 換欄位、空白鍵勾選。依序設定：</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>安裝畫面</th><th>設定</th></tr></thead>
+<tbody>
+<tr><td>Language / Keyboard</td><td>English，Keyboard 選 English (US)</td></tr>
+<tr><td>Type of installation</td><td>Ubuntu Server（不要選 minimized）</td></tr>
+<tr><td><b>Network configuration</b></td><td>選 ens18 › <b>Edit IPv4</b> › IPv4 Method 選 <b>Manual</b>，填：<br>Subnet <code>192.168.100.0/24</code><br>Address <code>192.168.100.9</code><br>Gateway <code>192.168.100.1</code><br>Name servers <code>8.8.8.8,1.1.1.1</code><br>Search domains 留空，按 Save</td></tr>
+<tr><td>Proxy</td><td>留空</td></tr>
+<tr><td>Ubuntu archive mirror</td><td>等它測試通過。很慢時改成 <code>http://tw.archive.ubuntu.com/ubuntu</code></td></tr>
+<tr><td>Storage</td><td>Use an entire disk，其他預設，按 Done › Continue</td></tr>
+<tr><td><b>Profile configuration</b></td><td>Your name <code>student</code>，Server name <code>tpl</code>，Username <code>student</code>，密碼用老師指定的</td></tr>
+<tr><td>Ubuntu Pro</td><td>Skip for now</td></tr>
+<tr><td><b>SSH configuration</b></td><td>勾選 <b>Install OpenSSH server</b>，這一項沒勾後面無法 SSH</td></tr>
+<tr><td>Featured server snaps</td><td>都不要勾，直接 Done</td></tr>
+</tbody></table></div>
+<p>安裝結束出現 <b>Reboot Now</b>。按下後若看到「Please remove the installation medium, then press ENTER」，先退出光碟：</p>
+<div class="path"><span>900 (tpl-ubuntu)</span><i>›</i><span>Hardware</span><i>›</i><span>CD/DVD Drive (ide2)</span><i>›</i><span>Edit</span><i>›</i><span>Do not use any media</span></div>
+<figure><div class="mk" id="m-cd"></div>
+<ul class="legend"><li><b>1</b>中間點 Hardware</li><li><b>2</b>選 CD/DVD Drive 那一列</li><li><b>3</b>按 Edit</li><li><b>4</b>選 Do not use any media，按 OK</li></ul></figure>
+<p>回到 Console 按 Enter，VM 會重開。出現 <code>tpl login:</code> 就是安裝完成，用 student 登入試試看。</p>
+<div class="tip"><b>安裝卡在 retrieving 或 downloading 很久</b>通常是網路沒通。按 Help › Enter shell，依序 <code>ping -c3 192.168.100.1</code>、<code>ping -c3 8.8.8.8</code>，判讀方式見<a href="#trouble">常見錯誤</a>第 4 項。</div>
+</div>
+
+<div class="step" id="a6">
+<h3><span class="sid">A6</span>從自己的電腦 SSH 進 VM（之後都用這個方式）<label class="done"><input type="checkbox" data-k="a6">完成</label></h3>
+<p>Console 不能貼上，所以從現在起改用 SSH。內網 192.168.100.x 從外面看不到，要先連到 PVE-1，再由它轉進 VM，這就是 <code>-J</code>（跳板）的意思。</p>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>chcp 65001
+ssh-keygen -R 192.168.100.9
+ssh -J jump@10.24.4.114 student@192.168.100.9</code></pre></div>
+<ul>
+<li><code>chcp 65001</code> 把 cmd 切成 UTF-8，貼上中文時才不會變亂碼。</li>
+<li><code>ssh-keygen -R</code> 刪掉電腦記住的舊指紋。第一次會顯示找不到，沒關係。</li>
+<li>過程會問兩次 <code>yes/no</code>，都輸入 <code>yes</code>；會問兩次密碼，第一次是 jump 的密碼，第二次是 VM 裡 student 的密碼。輸入密碼時畫面不會有任何字。</li>
+</ul>
+<div class="ok"><b>確認</b>提示字元變成 <code>student@tpl:~$</code>。</div>
+</div>
+
+<div class="step" id="a7">
+<h3><span class="sid">A7</span>更新系統、安裝 Guest Agent、檢查網路設定<label class="done"><input type="checkbox" data-k="a7">完成</label></h3>
+<p class="where">VM（SSH）student@tpl</p>
+<div class="cb"><pre><code>sudo apt update
+sudo apt -y upgrade
+sudo apt install -y qemu-guest-agent curl vim
+sudo systemctl start qemu-guest-agent
+cat /etc/netplan/*.yaml</code></pre></div>
+<p>最後一行會印出安裝時寫入的網路設定，應該長這樣（檔名通常是 <code>50-cloud-init.yaml</code>）：</p>
+<div class="cb"><pre><code>network:
+  ethernets:
+    ens18:
+      addresses:
+      - 192.168.100.9/24
+      nameservers:
+        addresses:
+        - 8.8.8.8
+        - 1.1.1.1
+        search: []
+      routes:
+      - to: default
+        via: 192.168.100.1
+  version: 2</code></pre></div>
+<div class="ok"><b>確認</b>到 PVE 網頁點 <b>900 (tpl-ubuntu) › Summary</b>，IPs 欄位出現 192.168.100.9，表示 Guest Agent 正常。如果看到 <code>dhcp4: true</code> 而不是 addresses，表示安裝時沒設固定 IP，見常見錯誤第 4 項。</div>
+</div>
+
+<div class="step" id="a8">
+<h3><span class="sid">A8</span>清理母機：讓每台複製品都有自己的身分<label class="done"><input type="checkbox" data-k="a8">完成</label></h3>
+<p>複製 VM 時會連「身分證」一起複製：machine-id 和 SSH 主機金鑰。兩台 VM 身分相同，會造成 SSH 指紋衝突、網路識別重複。先加一個開機時自動重新產生金鑰的小服務，再清除身分。</p>
+<p class="where">VM（SSH）student@tpl</p>
+<div class="cb"><pre><code><span class="c"># 1. 開機時若沒有 SSH 金鑰就自動產生</span>
+sudo tee /etc/systemd/system/regen-ssh-keys.service &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Regenerate SSH host keys if missing
+Before=ssh.service ssh.socket
+ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A
+
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl enable regen-ssh-keys.service
+
+<span class="c"># 2. 清除身分與暫存</span>
+sudo apt clean
+sudo truncate -s 0 /etc/machine-id
+sudo rm -f /var/lib/dbus/machine-id
+sudo ln -s /etc/machine-id /var/lib/dbus/machine-id
+sudo rm -f /etc/ssh/ssh_host_*
+cat /dev/null &gt; ~/.bash_history &amp;&amp; history -c
+
+<span class="c"># 3. 關機（SSH 會斷線，這是正常的）</span>
+sudo shutdown -h now</code></pre></div>
+<div class="warn"><b>清理完就不要再開機</b>母機一開機就會產生新的 machine-id 和金鑰，清理就白做了。若真的開了，重新執行一次第 2、3 段。</div>
+</div>
+
+<div class="step" id="a9">
+<h3><span class="sid">A9</span>先複製一份備份，再轉成範本<label class="done"><input type="checkbox" data-k="a9">完成</label></h3>
+<p>Convert to template 是<b>單向</b>的，轉完就不能再開機。上次試做時原本的 VM 因此「不見」。所以先 Clone 一份可開機的備份。</p>
+<h4>第 1 步：複製備份 VM 909</h4>
+<div class="path"><span>900 (tpl-ubuntu)</span><i>›</i><span>按右鍵</span><i>›</i><span>Clone</span></div>
+<figure><div class="mk" id="m-ctx"></div>
+<ul class="legend"><li><b>1</b>在左側的 900 上按右鍵（必須已關機）</li><li><b>2</b>先選 Clone 做備份</li><li><b>3</b>備份完成後，再回來選 Convert to template</li></ul></figure>
+<p>Clone 視窗填：Target node <code>PVE-1</code>、VM ID <code>909</code>、Name <code>base-ubuntu</code>、Mode <code>Full Clone</code>、Target Storage <code>local</code>、Format <code>QEMU image format</code>，按 <b>Clone</b>。等 Tasks 出現 OK，<b>909 不要開機</b>。</p>
+<h4>第 2 步：把 900 轉成範本</h4>
+<p>在 900 上按右鍵 › <b>Convert to template</b> › Yes。</p>
+<div class="ok"><b>確認</b>900 的圖示變成範本圖示，點它時上方只剩 Clone 和 More，沒有 Start。第一部分完成。</div>
+</div>
+</div></section>
+
+<section class="band" id="story"><div class="wrap">
+<h2>第二部分：情境題目「選課系統不能停」</h2>
+<p class="lead">你剛到 QQ 大學資訊中心報到。選課網站放在 PVE-1 裡的 web1，全校師生輸入 http://10.24.4.114 就會被轉到 web1。去年選課當天早上 9:00 web1 當機，網站停擺 40 分鐘。主任要你在同一台主機裡做出備援，下個月上線前要做故障演練。</p>
+<div class="two">
+<div><h4>主任的要求</h4>
+<ol><li>網址不可以改，一樣是 http://10.24.4.114。</li><li>多一台 web2（192.168.100.11）提供相同網站。</li><li>web1 故障時 web2 自動接手，10 秒內完成。</li><li>web1 修好後回到「web1 主、web2 備」。</li><li>用故障演練的數據證明有效。</li></ol></div>
+<div><h4>繳交內容</h4>
+<ol><li>架構圖：你的電腦 → 10.24.4.114 → VIP → web1/web2。</li><li>截圖：階段一故障畫面、階段三切換前後。</li><li>切換秒數紀錄表（B9）。</li><li>簡答兩題（見 B9 之後）。</li></ol>
+<p>評分：功能完成 60%、故障演練紀錄 20%、簡答 20%。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="s1" style="background:var(--panel)"><div class="wrap">
+<h2>階段一：web1 單機上線，重現去年的事故</h2>
+<p class="lead">先做出「只有一台」的現況，親眼看它倒下。預計 40 分鐘。</p>
+
+<div class="step" id="b1">
+<h3><span class="sid">B1</span>從範本複製 web1，改成自己的 IP 與名稱<label class="done"><input type="checkbox" data-k="b1">完成</label></h3>
+<div class="path"><span>900 (tpl-ubuntu)</span><i>›</i><span>按右鍵</span><i>›</i><span>Clone</span></div>
+<figure><div class="mk" id="m-clone"></div>
+<ul class="legend"><li><b>1</b>VM ID 填 101</li><li><b>2</b>Name 填 web1</li><li><b>3</b>Mode 從範本複製時預設是 Linked Clone，要改成 Full Clone</li><li><b>4</b>Target Storage 選 local</li></ul></figure>
+<p>複製完成後，點 <b>101 (web1)</b> › 上方 <b>Start</b>。新 VM 還沿用母機的 192.168.100.9，所以先連 .9 改設定。</p>
+<div class="warn"><b>一次只開一台新複製的 VM</b>web1 改好 IP 之前，不要開其他從範本複製的 VM，否則兩台都是 .9 會互相衝突。</div>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>ssh-keygen -R 192.168.100.9
+ssh -J jump@10.24.4.114 student@192.168.100.9</code></pre></div>
+<p class="where">VM（SSH）student@tpl，現在其實是 web1</p>
+<div class="cb"><pre><code>NEWIP=192.168.100.10
+NEWNAME=web1
+sudo hostnamectl set-hostname $NEWNAME
+sudo sed -i "s/^127.0.1.1.*/127.0.1.1 $NEWNAME/" /etc/hosts
+grep -q '^127.0.1.1' /etc/hosts || echo "127.0.1.1 $NEWNAME" | sudo tee -a /etc/hosts
+sudo sed -i "s#192.168.100.9/24#$NEWIP/24#" /etc/netplan/*.yaml
+grep -n "192.168.100" /etc/netplan/*.yaml
+sudo reboot</code></pre></div>
+<ul>
+<li>前兩行設定變數，後面的指令就不用重複打 IP 和名稱。web2 時只改這兩行。</li>
+<li><code>hostnamectl</code> 改主機名稱；<code>/etc/hosts</code> 的 127.0.1.1 那行跟著改，sudo 才不會出現 unable to resolve host。</li>
+<li><code>sed</code> 把 netplan 裡的 .9 換成 .10。執行 <code>grep</code> 時要看到 <code>- 192.168.100.10/24</code> 才重開機。</li>
+</ul>
+<p class="where">Windows cmd（等 30 秒讓 VM 重開）</p>
+<div class="cb"><pre><code>ssh -J jump@10.24.4.114 student@192.168.100.10</code></pre></div>
+<div class="ok"><b>確認</b>提示字元是 <code>student@web1:~$</code>；<code>ip -br a show ens18</code> 顯示 192.168.100.10/24；<code>ping -c2 8.8.8.8</code> 有回應。PVE 的 101 › Summary 也看得到 .10。</div>
+</div>
+
+<div class="step" id="b2">
+<h3><span class="sid">B2</span>在 web1 安裝 nginx 並放上選課網頁<label class="done"><input type="checkbox" data-k="b2">完成</label></h3>
+<p class="where">VM（SSH）student@web1</p>
+<div class="cb"><pre><code>sudo apt update
+sudo apt install -y nginx
+
+sudo tee /var/www/html/index.html &gt; /dev/null &lt;&lt;'EOF'
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;QQ 大學選課系統&lt;/title&gt;
+&lt;style&gt;body{font-family:sans-serif;text-align:center;padding-top:80px;background:#dcecff}
+h1{font-size:44px}.s{font-size:30px;color:#0b4f9c;font-weight:bold}&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;QQ 大學選課系統&lt;/h1&gt;
+&lt;p class="s"&gt;目前由 web1 服務&lt;/p&gt;
+&lt;p&gt;192.168.100.10&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+EOF
+
+echo web1 | sudo tee /var/www/html/whoami.txt
+curl -s http://localhost/whoami.txt</code></pre></div>
+<ul>
+<li><code>index.html</code> 給瀏覽器看，藍色背景代表 web1。</li>
+<li><code>whoami.txt</code> 只有一個字，給演練時的連續測試用，比網頁更容易判讀。</li>
+</ul>
+<div class="ok"><b>確認</b>最後一行印出 <code>web1</code>。</div>
+</div>
+
+<div class="step" id="b3">
+<h3><span class="sid">B3</span>在 PVE 設定 port forwarding：10.24.4.114:80 → web1<label class="done"><input type="checkbox" data-k="b3">完成</label></h3>
+<p>學生電腦在 10.24.4.x，看不到 192.168.100.x。要請 PVE-1 把「打到自己 80 port 的連線」改送給 web1，這叫 DNAT（改目的地位址）。PVE 介面沒有這個功能，所以到 Shell 改設定檔。</p>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>Shell</span></div>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code><span class="c"># 1. 先備份設定檔</span>
+cp /etc/network/interfaces /etc/network/interfaces.bak-$(date +%m%d)
+<span class="c"># 2. 打開編輯器</span>
+nano /etc/network/interfaces</code></pre></div>
+<p>找到 <code>iface vmbr1 inet static</code> 那一段，在原本兩行 MASQUERADE 的下面加入兩行（前面用 4 個空白縮排）。改完後整段長這樣：</p>
+<div class="cb"><pre><code>auto vmbr1
+iface vmbr1 inet static
+    address 192.168.100.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+    post-up   iptables -t nat -A POSTROUTING -s 192.168.100.0/24 -o vmbr0 -j MASQUERADE
+    post-down iptables -t nat -D POSTROUTING -s 192.168.100.0/24 -o vmbr0 -j MASQUERADE
+    post-up   iptables -t nat -A PREROUTING -i vmbr0 -d 10.24.4.114 -p tcp --dport 80 -j DNAT --to-destination 192.168.100.10:80
+    post-down iptables -t nat -D PREROUTING -i vmbr0 -d 10.24.4.114 -p tcp --dport 80 -j DNAT --to-destination 192.168.100.10:80</code></pre></div>
+<p>nano 存檔：<b>Ctrl+O</b> › Enter；離開：<b>Ctrl+X</b>。設定檔是給「下次開機」用的，現在要手動執行一次讓規則立刻生效：</p>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code>iptables -t nat -A PREROUTING -i vmbr0 -d 10.24.4.114 -p tcp --dport 80 -j DNAT --to-destination 192.168.100.10:80
+iptables -t nat -L PREROUTING -n -v --line-numbers</code></pre></div>
+<div class="tbl"><table>
+<thead><tr><th>參數</th><th>意思</th></tr></thead>
+<tbody>
+<tr><td class="m">-t nat -A PREROUTING</td><td>加在 nat 表的 PREROUTING 鏈：封包一進主機、還沒決定往哪送之前</td></tr>
+<tr><td class="m">-i vmbr0 -d 10.24.4.114</td><td>只處理從校園網路進來、目的地是主機本身的封包</td></tr>
+<tr><td class="m">-p tcp --dport 80</td><td>只處理 HTTP（80 port），8006 的管理介面不受影響</td></tr>
+<tr><td class="m">-j DNAT --to-destination</td><td>把目的地改成 192.168.100.10:80</td></tr>
+</tbody></table></div>
+<div class="ok"><b>確認</b>清單裡只有一行 DNAT，<code>to:192.168.100.10:80</code>。</div>
+<div class="warn"><b>改完不要在介面上編輯 vmbr1</b>之後若在 System › Network 編輯 vmbr1 並按 Apply Configuration，自己加的行可能被改寫。真的要改時先看備份檔。</div>
+</div>
+
+<div class="step" id="b4">
+<h3><span class="sid">B4</span>從自己的電腦測試連線<label class="done"><input type="checkbox" data-k="b4">完成</label></h3>
+<ol>
+<li>瀏覽器打開 <code>http://10.24.4.114</code>（是 http，不是 https，也不要加 :8006），應看到藍色的「目前由 web1 服務」。</li>
+<li>cmd 也測一次：</li>
+</ol>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>curl http://10.24.4.114/whoami.txt</code></pre></div>
+<div class="ok"><b>確認</b>印出 <code>web1</code>。回到 PVE Shell 再執行一次 <code>iptables -t nat -L PREROUTING -n -v</code>，DNAT 那行的 pkts 數字變大，證明連線確實經過這條規則。</div>
+<div class="warn"><b>不要在 PVE Shell 裡測 10.24.4.114:80</b>主機自己發出的連線不經過 PREROUTING，一定會失敗，這不代表規則錯了。要從 10.24.4.x 的其他電腦測。</div>
+<div class="tip"><b>延伸觀察</b>在 web1 執行 <code>sudo tail -f /var/log/nginx/access.log</code>，再用瀏覽器重新整理，會看到來源是你電腦的 10.24.4.x。按 Ctrl+C 離開。</div>
+</div>
+
+<div class="step" id="b5">
+<h3><span class="sid">B5</span>重現事故：讓 web1 當機<label class="done"><input type="checkbox" data-k="b5">完成</label></h3>
+<div class="path"><span>101 (web1)</span><i>›</i><span>上方 Shutdown 旁的 ▾</span><i>›</i><span>Stop</span></div>
+<figure><div class="mk" id="m-stop"></div>
+<ul class="legend"><li><b>1</b>左側點 101 (web1)</li><li><b>2</b>按 Shutdown 旁邊的小箭頭</li><li><b>3</b>選 Stop。Stop 等於直接拔電源，最像真的當機</li></ul></figure>
+<ol>
+<li>確認對話框按 Yes，101 的圖示變灰。</li>
+<li>瀏覽器重新整理 http://10.24.4.114，cmd 再跑一次 curl。</li>
+<li>把看到的畫面截圖，這就是去年的事故。</li>
+<li>點 <b>101 (web1) › Start</b> 讓它開回來，約 30 秒後網站恢復。</li>
+</ol>
+<div class="ok"><b>預期結果</b>瀏覽器一直轉圈後顯示「無法連上這個網站」或連線逾時；curl 顯示 <code>Failed to connect</code> 或等待逾時。主機好好的，只是後面的 web1 倒了，網站就停了，這就是單點故障。</div>
+</div>
+</div></section>
+
+<section class="band" id="s2"><div class="wrap">
+<h2>階段二：加入 web2 與浮動 IP</h2>
+<p class="lead">讓兩台 VM 共用一個「浮動 IP」192.168.100.100。keepalived 讓兩台互相發心跳（VRRP），平常 web1 拿著 .100；web1 沒有心跳了，web2 在幾秒內把 .100 拿過去。最後把 DNAT 的目的地改成 .100，學生電腦的網址完全不用動。預計 60 分鐘。</p>
+
+<div class="step" id="b6">
+<h3><span class="sid">B6</span>複製 web2，改 IP，放上 web2 的網頁<label class="done"><input type="checkbox" data-k="b6">完成</label></h3>
+<p>照 B1 的方式 Clone 範本 900：VM ID <code>102</code>、Name <code>web2</code>、Mode <code>Full Clone</code>、Target Storage <code>local</code>，然後 Start。</p>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>ssh-keygen -R 192.168.100.9
+ssh -J jump@10.24.4.114 student@192.168.100.9</code></pre></div>
+<p>這次 <code>ssh-keygen -R</code> 一定要做。.9 上次是 web1 的金鑰，現在換成 web2 的新金鑰，不刪會出現 REMOTE HOST IDENTIFICATION HAS CHANGED。</p>
+<p class="where">VM（SSH）student@tpl，現在其實是 web2</p>
+<div class="cb"><pre><code>NEWIP=192.168.100.11
+NEWNAME=web2
+sudo hostnamectl set-hostname $NEWNAME
+sudo sed -i "s/^127.0.1.1.*/127.0.1.1 $NEWNAME/" /etc/hosts
+grep -q '^127.0.1.1' /etc/hosts || echo "127.0.1.1 $NEWNAME" | sudo tee -a /etc/hosts
+sudo sed -i "s#192.168.100.9/24#$NEWIP/24#" /etc/netplan/*.yaml
+grep -n "192.168.100" /etc/netplan/*.yaml
+sudo reboot</code></pre></div>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>ssh -J jump@10.24.4.114 student@192.168.100.11</code></pre></div>
+<p class="where">VM（SSH）student@web2：網頁用橘色，一眼就分得出是 web2</p>
+<div class="cb"><pre><code>sudo apt update
+sudo apt install -y nginx
+
+sudo tee /var/www/html/index.html &gt; /dev/null &lt;&lt;'EOF'
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;
+&lt;title&gt;QQ 大學選課系統&lt;/title&gt;
+&lt;style&gt;body{font-family:sans-serif;text-align:center;padding-top:80px;background:#ffe6cc}
+h1{font-size:44px}.s{font-size:30px;color:#b34700;font-weight:bold}&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;
+&lt;h1&gt;QQ 大學選課系統&lt;/h1&gt;
+&lt;p class="s"&gt;目前由 web2 服務&lt;/p&gt;
+&lt;p&gt;192.168.100.11&lt;/p&gt;
+&lt;/body&gt;&lt;/html&gt;
+EOF
+
+echo web2 | sudo tee /var/www/html/whoami.txt
+curl -s http://localhost/whoami.txt</code></pre></div>
+<div class="ok"><b>確認</b>印出 <code>web2</code>。在 PVE Shell 執行 <code>curl -s http://192.168.100.11/whoami.txt</code> 也應看到 web2（主機直接連內網是可以的，只有連自己的 :80 才不經過 DNAT）。</div>
+</div>
+
+<div class="step" id="b7">
+<h3><span class="sid">B7</span>在 web1、web2 安裝與設定 keepalived<label class="done"><input type="checkbox" data-k="b7">完成</label></h3>
+<p>兩台都要安裝，設定檔只差三個地方：<b>router_id</b>、<b>state</b>、<b>priority</b>。數字大的優先拿浮動 IP。</p>
+<div class="tbl"><table>
+<thead><tr><th>設定</th><th>web1</th><th>web2</th><th>意思</th></tr></thead>
+<tbody>
+<tr><td class="m">state</td><td class="m">MASTER</td><td class="m">BACKUP</td><td>開機時的角色</td></tr>
+<tr><td class="m">priority</td><td class="m">150</td><td class="m">100</td><td>優先權，大的贏；web1 回來會搶回 VIP</td></tr>
+<tr><td class="m">virtual_router_id</td><td class="m">51</td><td class="m">51</td><td>同一組必須相同，不同組必須不同</td></tr>
+<tr><td class="m">advert_int</td><td class="m">1</td><td class="m">1</td><td>每 1 秒發一次心跳，約 3 秒沒收到就接手</td></tr>
+<tr><td class="m">chk_nginx</td><td colspan="2">每 2 秒檢查 nginx 有沒有在跑，連續 2 次失敗就讓出 VIP</td><td>不只防當機，也防 nginx 掛掉</td></tr>
+</tbody></table></div>
+
+<h4>web1</h4>
+<p class="where">VM（SSH）student@web1</p>
+<div class="cb"><pre><code>sudo apt install -y keepalived
+
+sudo tee /etc/keepalived/keepalived.conf &gt; /dev/null &lt;&lt;'EOF'
+global_defs {
+    router_id web1
+    enable_script_security
+    script_user root
+}
+
+vrrp_script chk_nginx {
+    script "/usr/bin/systemctl is-active --quiet nginx"
+    interval 2
+    fall 2
+    rise 2
+}
+
+vrrp_instance VI_WEB {
+    state MASTER
+    interface ens18
+    virtual_router_id 51
+    priority 150
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass qq2026
+    }
+    virtual_ipaddress {
+        192.168.100.100/24
+    }
+    track_script {
+        chk_nginx
+    }
+}
+EOF
+
+sudo keepalived -t -f /etc/keepalived/keepalived.conf && echo 設定檔語法正確
+sudo systemctl enable --now keepalived
+sleep 4
+ip -br a show ens18</code></pre></div>
+<div class="ok"><b>確認</b>最後一行出現兩個位址：<code>192.168.100.10/24 192.168.100.100/24</code>。</div>
+
+<h4>web2</h4>
+<p class="where">VM（SSH）student@web2</p>
+<div class="cb"><pre><code>sudo apt install -y keepalived
+
+sudo tee /etc/keepalived/keepalived.conf &gt; /dev/null &lt;&lt;'EOF'
+global_defs {
+    router_id web2
+    enable_script_security
+    script_user root
+}
+
+vrrp_script chk_nginx {
+    script "/usr/bin/systemctl is-active --quiet nginx"
+    interval 2
+    fall 2
+    rise 2
+}
+
+vrrp_instance VI_WEB {
+    state BACKUP
+    interface ens18
+    virtual_router_id 51
+    priority 100
+    advert_int 1
+    authentication {
+        auth_type PASS
+        auth_pass qq2026
+    }
+    virtual_ipaddress {
+        192.168.100.100/24
+    }
+    track_script {
+        chk_nginx
+    }
+}
+EOF
+
+sudo keepalived -t -f /etc/keepalived/keepalived.conf && echo 設定檔語法正確
+sudo systemctl enable --now keepalived
+sleep 4
+ip -br a show ens18
+sudo journalctl -u keepalived -n 5 --no-pager</code></pre></div>
+<div class="ok"><b>確認</b>web2 只有 <code>192.168.100.11/24</code>，<b>沒有</b> .100；日誌最後出現 <code>Entering BACKUP STATE</code>。如果兩台都有 .100，見常見錯誤第 8 項。</div>
+<div class="tip"><b>從 PVE Shell 看浮動 IP 在誰身上</b><code>curl -s http://192.168.100.100/whoami.txt</code> 應印出 web1；<code>ip neigh show 192.168.100.100</code> 會顯示它目前對應的網卡 MAC，可以和 101 › Hardware › Network Device 的 MAC 對照。</div>
+</div>
+
+<div class="step" id="b8">
+<h3><span class="sid">B8</span>把 port forwarding 的目的地改成浮動 IP<label class="done"><input type="checkbox" data-k="b8">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>Shell</span></div>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code><span class="c"># 1. 刪除舊規則（指向 .10），加入新規則（指向 .100），立即生效</span>
+iptables -t nat -D PREROUTING -i vmbr0 -d 10.24.4.114 -p tcp --dport 80 -j DNAT --to-destination 192.168.100.10:80
+iptables -t nat -A PREROUTING -i vmbr0 -d 10.24.4.114 -p tcp --dport 80 -j DNAT --to-destination 192.168.100.100:80
+
+<span class="c"># 2. 修改設定檔，下次開機也是 .100</span>
+cp /etc/network/interfaces /etc/network/interfaces.bak-stage2
+sed -i 's/192.168.100.10:80/192.168.100.100:80/g' /etc/network/interfaces
+
+<span class="c"># 3. 檢查</span>
+grep -n "DNAT" /etc/network/interfaces
+iptables -t nat -L PREROUTING -n -v --line-numbers</code></pre></div>
+<div class="ok"><b>確認</b>設定檔兩行（post-up、post-down）都是 <code>192.168.100.100:80</code>；iptables 只有一行 DNAT，<code>to:192.168.100.100:80</code>。從自己電腦執行 <code>curl http://10.24.4.114/whoami.txt</code> 印出 web1。</div>
+<div class="tip"><b>sed 會不會改錯？</b>搜尋字串是 <code>192.168.100.10:80</code>，冒號在 10 後面，所以不會動到已經是 .100 的行。執行兩次也沒關係。</div>
+</div>
+</div></section>
+
+<section class="band" id="s3" style="background:var(--panel)"><div class="wrap">
+<h2>階段三：故障演練，量出切換秒數</h2>
+<p class="lead">用連續測試記錄每一秒是誰在回應，再讓 web1 當機、恢復，數出中斷了幾秒。預計 30 分鐘。</p>
+
+<div class="step" id="b9">
+<h3><span class="sid">B9</span>連續測試 + 拔掉 web1 + 把 web1 開回來<label class="done"><input type="checkbox" data-k="b9">完成</label></h3>
+<h4>1. 在自己的電腦開始連續測試</h4>
+<p class="where">Windows cmd（整行一次貼上）</p>
+<div class="cb"><pre><code>cmd /v:on /c "for /L %i in (1,0,2) do @(echo !time! & curl -s -m 2 http://10.24.4.114/whoami.txt || echo DOWN) & timeout /t 1 >nul"</code></pre></div>
+<p>畫面會每秒印一次時間和回應者，像這樣。要停止時按 <b>Ctrl+C</b>，問是否終止批次工作時輸入 Y。</p>
+<div class="cb"><pre><code>14:05:01.12
+web1
+14:05:02.15
+web1</code></pre></div>
+<div class="tip"><b>習慣用 PowerShell 的話</b><code>while($true){ $r = try{ (Invoke-WebRequest http://10.24.4.114/whoami.txt -UseBasicParsing -TimeoutSec 2).Content.Trim() }catch{ "DOWN" }; "{0:HH:mm:ss} {1}" -f (Get-Date), $r; Start-Sleep 1 }</code></div>
+<h4>2. 讓 web1 當機</h4>
+<p>測試視窗保持開著，到 PVE 網頁：<b>101 (web1) › Shutdown ▾ › Stop</b> › Yes。按下的同時看一下時鐘，記下時間。</p>
+<h4>3. 觀察切換</h4>
+<p>測試視窗會出現幾行 DOWN（或沒有回應的空白），然後變成 web2。瀏覽器按 Ctrl+F5 也會看到橘色的「目前由 web2 服務」。</p>
+<h4>4. 把 web1 開回來</h4>
+<p>點 <b>101 (web1) › Start</b>。約 20 到 40 秒後 web1 開機完成，keepalived 發現自己優先權較高，搶回浮動 IP，測試視窗又變回 web1。</p>
+<h4>5. 加分演練：只停掉 nginx</h4>
+<p class="where">VM（SSH）student@web1</p>
+<div class="cb"><pre><code>sudo systemctl stop nginx        <span class="c"># VM 還活著，但網站停了</span>
+sudo journalctl -u keepalived -n 5 --no-pager
+sudo systemctl start nginx       <span class="c"># 恢復</span></code></pre></div>
+<p>約 4 秒後 web1 進入 FAULT 狀態讓出 VIP，web2 接手；nginx 恢復後 web1 再搶回來。這證明 chk_nginx 在保護「服務」，不只是保護「機器」。</p>
+<h4>紀錄表（抄進報告）</h4>
+<div class="tbl"><table>
+<thead><tr><th>演練</th><th>動作時間</th><th>最後一次 web1</th><th>第一次 web2</th><th>中斷秒數</th><th>恢復後回到 web1？</th></tr></thead>
+<tbody>
+<tr><td>web1 Stop</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>web1 nginx stop</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table></div>
+<div class="ok"><b>預期結果</b>中斷約 3 到 5 秒（3 次心跳沒收到，加上 web2 廣播新的 MAC），符合主任「10 秒內」的要求。中斷時間超過 10 秒或一直 DOWN，見常見錯誤第 9、10 項。</div>
+<h4>簡答題</h4>
+<ol>
+<li>這個機制能防哪些故障？不能防哪些故障？（提示：如果是 PVE-1 本身壞掉呢？）</li>
+<li>如果網站有資料庫，web1 和 web2 的資料要怎麼保持一致？</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" id="trouble"><div class="wrap">
+<h2>常見錯誤與排除</h2>
+<p class="lead">先判斷問題卡在哪一段：自己的電腦 → PVE-1 → DNAT → 浮動 IP → web1/web2。一段一段往後測，第一個不通的地方就是問題所在。</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>#</th><th>症狀</th><th>原因</th><th>處理</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>su</code> 切到 root 後找不到 sysctl、ifreload、usermod</td><td>用 <code>su</code> 沒加 <code>-</code>，PATH 少了 /usr/sbin，不是沒裝</td><td>改用 <code>su -</code>，或直接用 PVE Shell（已是 root）</td></tr>
+<tr><td>2</td><td>VM ping 得到 192.168.100.1，ping 不到 8.8.8.8</td><td>PVE 沒開 IP 轉發，或沒有 MASQUERADE</td><td>做 A2 的三項檢查；ip_forward 不是 1 時：<code>echo "net.ipv4.ip_forward=1" &gt; /etc/sysctl.d/99-ipforward.conf; sysctl --system</code></td></tr>
+<tr><td>3</td><td><code>iptables -t nat -S</code> 有兩行一樣的規則</td><td>post-up 被執行了兩次，或手動加了兩次</td><td>多的那行刪掉：把該行開頭的 <code>-A</code> 改成 <code>-D</code>，前面加 <code>iptables -t nat</code> 執行一次</td></tr>
+<tr><td>4</td><td>VM 沒有 IPv4，ping 顯示 Network is unreachable；安裝時一直卡在下載</td><td>安裝時選了 DHCP，但 vmbr1 沒有 DHCP</td><td>Console 暫時設 IP：<code>sudo ip addr add 192.168.100.9/24 dev ens18</code>、<code>sudo ip route add default via 192.168.100.1</code>，再 SSH 進去把 netplan 改成 A7 的格式後 <code>sudo netplan apply</code></td></tr>
+<tr><td>5</td><td>VM 900 不見了，只剩一個不能開機的圖示</td><td>Convert to template 是單向的</td><td>從範本 Clone 出新的 VM；這就是 A9 先做 909 備份的原因</td></tr>
+<tr><td>6</td><td>SSH 出現 REMOTE HOST IDENTIFICATION HAS CHANGED</td><td>同一個 IP（通常是 .9）換了一台 VM，金鑰不同</td><td>Windows cmd：<code>ssh-keygen -R 192.168.100.9</code>（換成出錯的 IP）</td></tr>
+<tr><td>7</td><td>SSH 出現 No route to host 或 Connection timed out</td><td>VM 沒開機、IP 打錯、或兩台 VM 同時用 .9</td><td>看 VM 的 Summary 顯示的 IP；同時只開一台新複製的 VM</td></tr>
+<tr><td>8</td><td>web1、web2 都有 192.168.100.100（腦裂）</td><td>兩台收不到彼此的心跳：virtual_router_id 或 auth_pass 不同、介面名稱不是 ens18、VM 防火牆擋掉 VRRP</td><td>兩台設定檔逐行比對；<code>ip -br a</code> 確認網卡名稱；看 Datacenter › Firewall 是否被啟用</td></tr>
+<tr><td>9</td><td>自己電腦連 10.24.4.114 一直轉圈</td><td>DNAT 沒生效、目的地 IP 打錯、或測試的網址是 https</td><td>PVE Shell 執行 <code>iptables -t nat -L PREROUTING -n -v</code>，連線時 pkts 有增加表示封包有進來，再往後查 VIP</td></tr>
+<tr><td>10</td><td>web1 停了，但一直 DOWN，不會變 web2</td><td>DNAT 還指向 .10（沒做 B8），或 web2 的 keepalived 沒啟動</td><td><code>grep DNAT /etc/network/interfaces</code>；在 web2 執行 <code>systemctl status keepalived</code></td></tr>
+<tr><td>11</td><td>在 PVE Shell 執行 <code>curl http://10.24.4.114</code> 失敗</td><td>主機自己發出的連線不經過 PREROUTING</td><td>不是錯誤，請從 10.24.4.x 的電腦測試</td></tr>
+<tr><td>12</td><td>網頁上的中文變成亂碼或問號</td><td>cmd 不是 UTF-8，貼上的中文就壞了</td><td>先執行 <code>chcp 65001</code> 再 ssh，重新貼一次 index.html 的指令</td></tr>
+<tr><td>13</td><td>sudo 時出現 unable to resolve host web1</td><td>/etc/hosts 的 127.0.1.1 還是舊名稱</td><td>重新執行 B1 中修改 /etc/hosts 的兩行</td></tr>
+<tr><td>14</td><td>照網路上的指令建立 VM，出現 storage 'local-lvm' does not exist</td><td>本機只有 local 儲存空間</td><td>所有 Storage 欄位都選 local</td></tr>
+</tbody></table></div>
+<h4>網路分段檢查表</h4>
+<div class="tbl"><table>
+<thead><tr><th>在哪裡執行</th><th>指令</th><th>通了代表</th></tr></thead>
+<tbody>
+<tr><td>VM</td><td class="m">ping -c3 192.168.100.1</td><td>VM 的 IP、網卡、vmbr1 正常</td></tr>
+<tr><td>VM</td><td class="m">ping -c3 8.8.8.8</td><td>NAT 與 IP 轉發正常</td></tr>
+<tr><td>VM</td><td class="m">ping -c3 archive.ubuntu.com</td><td>DNS 正常</td></tr>
+<tr><td>PVE Shell</td><td class="m">curl -s http://192.168.100.100/whoami.txt</td><td>浮動 IP 與 nginx 正常</td></tr>
+<tr><td>Windows cmd</td><td class="m">curl http://10.24.4.114/whoami.txt</td><td>DNAT 正常，整條路都通</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="teacher" style="background:var(--lime)"><div class="wrap">
+<h2>教師手冊</h2>
+<div class="two">
+<div>
+<h4>課前準備（老師在 PVE Shell 執行）</h4>
+<p>建立 SSH 跳板帳號，學生只用它轉接，不給 sudo：</p>
+<div class="cb"><pre><code>adduser jump
+<span class="c"># 依提示設定密碼，其餘欄位按 Enter</span></code></pre></div>
+<p>同時確認：A2 三項檢查通過、ISO 已放好並核對 SHA-256、主機剩餘空間足夠（每台 VM 約 4 到 6 GB 實際用量）。</p>
+<div class="cb"><pre><code>pvesm status
+df -h /var/lib/vz</code></pre></div>
+<h4>時間分配（兩堂各 100 分鐘）</h4>
+<div class="tbl"><table>
+<thead><tr><th>內容</th><th class="m">分鐘</th></tr></thead>
+<tbody>
+<tr><td>操作方式、介面導覽、位址表</td><td class="m">15</td></tr>
+<tr><td>A1 到 A9 基礎環境（含安裝等待）</td><td class="m">85</td></tr>
+<tr><td>B1 到 B5 階段一</td><td class="m">40</td></tr>
+<tr><td>B6 到 B8 階段二</td><td class="m">40</td></tr>
+<tr><td>B9 演練與討論</td><td class="m">20</td></tr>
+</tbody></table></div>
+<p>安裝等待時間適合講解 vmbr0、vmbr1、NAT 的觀念，或預告「如果 web1 倒了怎麼辦」。</p>
+</div>
+<div>
+<h4>多組學生共用一台 PVE</h4>
+<p>VRRP 心跳在 vmbr1 上是廣播給所有 VM 的，各組的設定一定要錯開，否則會搶同一個浮動 IP。</p>
+<div class="tbl"><table>
+<thead><tr><th>第 N 組</th><th>範例（第 2 組）</th></tr></thead>
+<tbody>
+<tr><td>VM ID</td><td class="m">N01、N02 → 201、202</td></tr>
+<tr><td>web1 / web2 IP</td><td class="m">.N0 / .N1 → .20 / .21</td></tr>
+<tr><td>浮動 IP</td><td class="m">.10N → .102</td></tr>
+<tr><td>virtual_router_id</td><td class="m">50+N → 52</td></tr>
+<tr><td>auth_pass</td><td class="m">各組自訂，最多 8 字元</td></tr>
+<tr><td>對外連入埠</td><td class="m">8000+N → 10.24.4.114:8002</td></tr>
+</tbody></table></div>
+<p>只有一個 80 port，所以多組時 DNAT 規則改用 <code>--dport 800N</code>，目的地仍是各組 VIP 的 :80，學生用 <code>http://10.24.4.114:800N</code> 測試。範本母機與 .9 只需老師做一次，學生從 B1 開始。Shell 屬於 root 權限，多組時建議 DNAT 由老師設定，學生只用 Datacenter › Permissions 給的 VM 權限操作。</p>
+<h4>簡答參考答案</h4>
+<p><b>能防：</b>單台 VM 當機或關機、VM 內作業系統出問題、nginx 停止、單台 VM 維護更新（可以輪流重開）。<br><b>不能防：</b>PVE-1 主機故障、斷電、主機網卡或校園網路故障、主機磁碟損壞（兩台 VM 都在同一顆碟上）、DNAT 設定錯誤、同時部署到兩台的程式錯誤、資料被誤刪。要防主機層級的故障，需要第二台實體主機（PVE 叢集與 HA）。</p>
+<p><b>資料一致：</b>把資料庫獨立成第三台 VM，兩台網頁都連它；或資料庫做主從複寫、多主叢集（如 MariaDB Galera）；上傳檔案用 NFS 共用或 rsync 同步。也要提到登入狀態（session）放在共用的地方，切換後使用者才不用重新登入。</p>
+</div>
+</div>
+<div class="tip"><b>上次試做留下的提醒</b>舊範本 VM 100 安裝時用了 DHCP、可能未清理，請不要給學生複製，改用本手冊重做的 VM 900。PVE 8 的官方支援已於 2026-08-31 結束，介面位置在 PVE 9 大致相同，升級後請再核對一次截圖路徑。</div>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">PVE 單機 VM 備援實作手冊 · 環境：Proxmox VE 8.4.21、Ubuntu Server LTS、nginx、keepalived · 介面圖為示意，依實際版本可能略有差異。</div></footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

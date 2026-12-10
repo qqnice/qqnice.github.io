@@ -122,7 +122,7 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
 
     <h1>🐧 Linux 與雲端容器教學專區</h1>
     <p class="lead">
-      這裡整理 Linux 系統管理、Docker 容器化、<strong>K3s 容器編排</strong>、<strong>地端私有 LLM 服務（Ollama ＋ Open WebUI）</strong>、<strong>資安事件數位鑑識</strong>與 <strong>Graylog 日誌收集</strong>的完整互動式實作教材（以 Ubuntu 24.04 LTS 為主要實作平台）。
+      這裡整理 Linux 系統管理、<strong>Proxmox VE (PVE) 虛擬化與高可用備援</strong>、Docker 容器化、<strong>K3s 容器編排</strong>、<strong>地端私有 LLM 服務（Ollama ＋ Open WebUI）</strong>、<strong>資安事件數位鑑識</strong>與 <strong>Graylog 日誌收集</strong>的完整互動式實作教材（以 Ubuntu 24.04 LTS 為主要實作平台）。
     </p>
 
     <!-- 專區教材統計總覽 -->
@@ -132,12 +132,12 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
         <span>容器、資安、LLM 到 K3s 完整週次</span>
       </div>
       <div class="stat-pill">
-        <strong>23+ 份互動教材</strong>
-        <span>3D 拓撲、模擬實驗室與排錯工作台</span>
+        <strong>24+ 份互動教材</strong>
+        <span>PVE 備援、3D 拓撲與模擬實驗室</span>
       </div>
       <div class="stat-pill">
-        <strong>8 大實戰專案夾</strong>
-        <span>附 Compose、Nginx、備份腳本與講義</span>
+        <strong>9 大實戰專案夾</strong>
+        <span>附實作手冊、Compose、Nginx 與腳本</span>
       </div>
       <div class="stat-pill">
         <strong>Ubuntu 24.04 LTS</strong>
@@ -148,6 +148,7 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
     <!-- 快速錨點導覽列 -->
     <div class="quick-nav-bar" aria-label="本頁主題快速跳轉">
       <span style="font-size:0.85em; color:var(--muted); align-self:center; margin-right:4px;">⚡ 快速跳轉：</span>
+      <a href="#sec-pve">🖥️ Proxmox VE (PVE) 虛擬化與備援實作</a>
       <a href="#sec-weekly">🐳 WEEK1–6 容器・資安・地端 LLM 與 K3s</a>
       <a href="#sec-github-ai">🐙 GitHub 2FA ＆ Antigravity 串接三部曲</a>
       <a href="#sec-graylog">📜 Graylog 6.0 日誌收集與 SOC 戰情中心</a>
@@ -156,6 +157,12 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
     </div>
 
     <!-- 最新重點主打教材橫幅 (Featured Hero CTAs) -->
+    <a class="cta-big" href="pve-ha-manual/" style="background: linear-gradient(135deg, #003a32 0%, #00463c 50%, #0d5a4d 100%); border: 3px solid #e6f5c8; box-shadow: 0 10px 25px -6px rgba(0,70,60,.45); margin-bottom: 16px;">
+      <span class="cta-tag" style="background: #ff6f59; color: #ffffff;">🆕 最新上架・PVE 單機 VM 備援實作手冊 × 互動架構圖 × PVE 介面點選圖解</span>
+      <span class="cta-title" style="color: #ffffff;">🛡️ 選課系統不能停：在一台 PVE 裡做出網站備援（keepalived 浮動 IP ＋ nginx）</span>
+      <span class="cta-desc" style="color: #d6ebe3; opacity: 0.96;">給學生照做的完整實作手冊！從建立 Ubuntu Server 範本、複製 web1 / web2、設定 vmbr1 內網與 DNAT Port Forwarding，到用 keepalived 浮動 IP 讓 web2 在 web1 當機時自動接手並完成故障演練；內建可切換架構圖、PVE 網頁介面點選示意圖、一鍵複製指令與進度勾選！</span>
+      <span class="cta-go" style="background: #e6f5c8; color: #00463c;">點我進入「PVE 單機 VM 備援實作手冊」網站 ▶</span>
+    </a>
     <a class="cta-big" href="pve-guide/" style="background: linear-gradient(135deg, #1c1917 0%, #292524 45%, #431407 100%); border: 3px solid #E57000; box-shadow: 0 10px 25px -6px rgba(229,112,0,.45); margin-bottom: 16px;">
       <span class="cta-tag" style="background: #E57000; color: #ffffff;">🆕 最新上架・PVE 9.3 互動實驗室 × HA 斷電模擬器 × 授權試算機</span>
       <span class="cta-title" style="color: #ffffff;">🖥️ Proxmox VE 9.3 互動式學習導覽：用筆電練出企業級雲端機房實力</span>
@@ -186,6 +193,24 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
 
     <h2>🧭 依主題與學習路線進入</h2>
     <div class="cards-gap">
+
+    <!-- 主題零：Proxmox VE (PVE) 虛擬化與高可用備援教學 -->
+    <h3 id="sec-pve">
+      <span>🖥️ Proxmox VE (PVE) 企業虛擬化與高可用備援實作教學</span>
+      <span class="sec-badge">概念模擬 ➔ 單機 VM 備援手把手實戰（keepalived + nginx）</span>
+    </h3>
+    <div class="cards">
+      <a class="card" href="pve-ha-manual/">
+        <span class="tag">PVE 實作手冊｜keepalived ＋ nginx</span>
+        <strong>選課系統不能停：在一台 PVE 裡做出網站備援</strong>
+        <span class="d">學生課堂實作手冊：在 Proxmox VE 建立 Ubuntu 範本、複製 web1/web2、設定固定 IP 與 DNAT 轉發，再用 keepalived 浮動 IP 實作故障自動接手與斷線演練（附可切換架構圖、PVE 點選路徑圖、可複製指令與進度勾選）。</span>
+      </a>
+      <a class="card" href="pve-guide/">
+        <span class="tag">企業虛擬化｜PVE 9.3 互動導覽</span>
+        <strong>Proxmox VE 9.3 互動式學習導覽</strong>
+        <span class="d">KVM vs LXC 雙軌模擬器、HA 斷電故障演練、Socket vs Core 授權試算機、PBS 4.2 / NVIDIA vGPU 實戰對比、四大避坑清單與 5 階段學習地圖。</span>
+      </a>
+    </div>
 
     <!-- 主題一：WEEK 1~6 容器、資安、地端 LLM 與 K3s -->
     <h3 id="sec-weekly">
@@ -313,15 +338,10 @@ description: Ubuntu 24.04 LTS、Docker Compose、K3s 容器編排、地端 LLM (
 
     <!-- 主題四：其他工具與主題 -->
     <h3 id="sec-tools">
-      <span>🧰 虛擬化平台、本地 AI 環境、Ubuntu 網路工具與雲端安全</span>
-      <span class="sec-badge">互動模擬實驗室與架構圖解</span>
+      <span>🧰 本地 AI 環境、Ubuntu 網路工具與雲端安全</span>
+      <span class="sec-badge">互動工具與架構圖解</span>
     </h3>
     <div class="cards">
-      <a class="card" href="pve-guide/">
-        <span class="tag">企業虛擬化｜PVE 9.3</span>
-        <strong>Proxmox VE 9.3 互動式學習導覽</strong>
-        <span class="d">KVM vs LXC 雙軌模擬器、HA 斷電故障演練、Socket vs Core 授權試算機、PBS 4.2 / NVIDIA vGPU 實戰對比、四大避坑清單與 5 階段學習地圖。</span>
-      </a>
       <a class="card" href="01%E6%9C%AC%E5%9C%B0%20AI%20%E9%83%A8%E7%BD%B2.html">
         <span class="tag">本地 AI｜Windows WSL</span>
         <strong>WSL + Ollama + Open WebUI 本地 AI 部署指南</strong>
