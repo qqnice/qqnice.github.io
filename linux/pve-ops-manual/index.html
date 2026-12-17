@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PVE 本週功能實作手冊</title>
+<meta name="claude:search" content="Proxmox VE 的學生實作手冊與教師手冊，涵蓋快照與備份還原、LXC 容器、Cloud-Init 範本與使用者權限 RBAC 四個單元。學生照著模擬 PVE 網頁介面的點選路徑圖與可複製指令逐步操作，頁首有可切換單元的架構圖，附常見錯誤表與教師用時間分配、參考答案。類似實驗課講義或 lab manual。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a lab manual teachers project and students follow line by line
+   IDEA a transit-style route sheet: one route from student PC to web1/web2, every stop named
+   PICTURE live network route diagram (phase / failure toggle) + Proxmox UI mock-ups with numbered click targets
+   COLOUR deep green #00463c ground for the top band, white body, lime-white #e6f5c8 panels, coral #ff6f59 for trouble and click markers
+   TYPE Inter Tight 700 + Noto Sans TC for headings, Inter + Noto Sans TC body, JetBrains Mono for commands
+   LAYOUT title across the top, route diagram full width below; sections as one reading column with wide figures; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#14201d,#e7efe9);--mute:light-dark(#55635f,#9fb0aa);--green:#00463c;--lime:light-dark(#e6f5c8,#1b2d22);--line:light-dark(#d5ddd9,#2a3a35);--coral:#ff6f59;--coralbg:light-dark(#fff0ed,#3a1c17);--code:light-dark(#f3f6f4,#121f1b);--blue:light-dark(#1d5fa8,#7fb3f0);--panel:light-dark(#f7faf8,#111d1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight","Noto Sans TC",sans-serif;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,50px);margin:0 0 10px;line-height:1.08}
+h2{font-size:clamp(25px,3vw,34px);margin:0 0 8px}
+h3{font-size:21px;margin:34px 0 8px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h4{font-size:17px;margin:20px 0 6px}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--green);color:#fff}
+.top p{max-width:70ch;color:#d6ebe3;margin:0}
+.top .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:0;margin-top:22px;border-top:1px solid #2f6f63}
+.facts div{padding:10px 12px 4px 0}
+.facts b{display:block;font:600 19px/1.3 "JetBrains Mono",monospace;color:#e6f5c8;white-space:nowrap}
+.facts span{font-size:13.5px;color:#a9cfc3}
+.route{margin-top:24px;background:#003a32;border-radius:10px;padding:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.seg button{font:600 15px "Noto Sans TC",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #4f8f80;background:transparent;color:#e6f5c8;cursor:pointer}
+.seg button[aria-pressed=true]{background:#e6f5c8;color:#00463c;border-color:#e6f5c8}
+.seg button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.dia{overflow-x:auto}
+.dia svg{display:block;width:100%;min-width:640px;height:auto}
+.dia text{font-family:"Noto Sans TC",Inter,sans-serif;fill:#fff;font-size:15px}
+.dia .sm{font-size:13px;fill:#a9cfc3}
+.dia .mono{font-family:"JetBrains Mono",monospace}
+#cap{color:#e6f5c8;font-size:15.5px;margin:8px 4px 0;min-height:3.2em}
+.flow{stroke:#e6f5c8;stroke-width:4;fill:none;stroke-dasharray:10 8;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-18}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none}}
+.off{opacity:.18}
+.hide{display:none}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px);max-width:1180px;margin:0 auto}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14.5px;padding:8px 12px;border-radius:6px;white-space:nowrap}
+nav.toc a:hover{background:var(--lime)}
+section{border-bottom:1px solid var(--line)}
+.lead{font-size:17.5px;max-width:72ch}
+p,li{max-width:75ch}
+.step{border-left:3px solid var(--green);padding:2px 0 6px 18px;margin:30px 0}
+:root[data-theme=dark] .step{border-left-color:#3f8f7d}
+.sid{font:600 15px "JetBrains Mono",monospace;background:var(--green);color:#fff;padding:2px 9px;border-radius:5px;white-space:nowrap}
+.done{margin-left:auto;font:400 14px "Noto Sans TC",sans-serif;color:var(--mute);display:flex;align-items:center;gap:6px;cursor:pointer;min-height:36px}
+.done input{width:20px;height:20px;accent-color:#00463c}
+.path{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0;font-size:15px}
+.path span{background:var(--lime);border:1px solid var(--line);padding:2px 9px;border-radius:5px;white-space:nowrap}
+.path i{font-style:normal;color:var(--mute)}
+.where{font-size:13.5px;font-weight:600;color:var(--mute);margin:14px 0 -4px}
+.cb{position:relative;margin:10px 0 14px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0;overflow-x:auto;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;tab-size:4}
+pre .c{color:var(--mute)}
+.cp{position:absolute;top:6px;right:6px;font:600 13px Inter,sans-serif;padding:6px 12px;min-height:34px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.cp:focus-visible{outline:3px solid var(--coral)}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal}
+.ok,.warn,.tip,.err{border-radius:8px;padding:12px 16px;margin:14px 0;font-size:15.5px}
+.ok{background:var(--lime)}
+.warn,.err{background:var(--coralbg);border-left:4px solid var(--coral)}
+.tip{background:var(--panel);border:1px dashed #3f8f7d}
+.ok b:first-child,.warn b:first-child,.tip b:first-child,.err b:first-child{display:block;margin-bottom:2px}
+.ok ul,.warn ul,.tip ul{margin:4px 0;padding-left:20px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+td.m,th.m{font-family:"JetBrains Mono",monospace;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+/* Proxmox UI mock */
+figure{margin:16px 0 22px}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.mk{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.pve{min-width:760px;position:relative;background:#f5f5f5;color:#222;font:13px/1.4 Helvetica,Arial,"Noto Sans TC",sans-serif;color-scheme:light}
+.pv-top{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#fff;border-bottom:1px solid #cfcfcf}
+.logo{font:700 15px Arial,sans-serif;color:#e57000;letter-spacing:.02em}
+.logo em{font-style:normal;color:#000}
+.ver{color:#555}
+.srch{border:1px solid #cfcfcf;padding:2px 60px 2px 8px;color:#999;border-radius:2px}
+.sp{flex:1}
+.btn{border:1px solid #c5c5c5;background:#f3f3f3;padding:3px 9px;border-radius:2px;white-space:nowrap}
+.btn.b{background:#3892d4;border-color:#2a7ab5;color:#fff}
+.pv-body{display:flex;min-height:300px}
+.pv-tree{width:205px;flex:none;background:#fff;border-right:1px solid #cfcfcf;padding:6px 0}
+.pv-tree .th{padding:2px 8px 6px;color:#555;border-bottom:1px solid #e3e3e3;margin-bottom:4px}
+.ti{padding:3px 8px;white-space:nowrap;position:relative}
+.ti.sel{background:#c2ddf2}
+.ic{display:inline-block;width:14px;text-align:center;margin-right:4px;color:#555}
+.ic.run{color:#2a9d3a}
+.pv-menu{width:160px;flex:none;background:#fafafa;border-right:1px solid #cfcfcf;padding:4px 0}
+.mi{padding:5px 12px;white-space:nowrap;position:relative}
+.mi.sub{padding-left:26px}
+.mi.sel{background:#c2ddf2}
+.pv-main{flex:1;background:#fff;display:flex;flex-direction:column}
+.pv-bar{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid #dcdcdc;background:#f7f7f7;flex-wrap:wrap}
+.pv-bar .tt{font-weight:700;margin-right:auto}
+.pv-c{padding:10px;flex:1}
+.pv-c table{font-size:12.5px;color:#222}
+.pv-c th{background:#f0f0f0;padding:4px 6px;border:1px solid #dcdcdc;font-weight:600}
+.pv-c td{padding:4px 6px;border:1px solid #e6e6e6}
+.pv-c tr.sel td{background:#c2ddf2}
+.term{background:#000;color:#ddd;font:12.5px/1.5 "JetBrains Mono",monospace;padding:10px;height:100%;min-height:200px;white-space:pre}
+.dlg{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:520px;background:#fff;border:1px solid #9a9a9a;box-shadow:0 6px 22px rgba(0,0,0,.28);z-index:2}
+.dlg .dh{background:#e9e9e9;padding:6px 10px;font-weight:700;border-bottom:1px solid #c8c8c8;display:flex;justify-content:space-between}
+.dlg .tabs{display:flex;border-bottom:1px solid #ccc;background:#f6f6f6;flex-wrap:wrap}
+.dlg .tabs span{padding:5px 9px;border-right:1px solid #ddd;position:relative}
+.dlg .tabs span.sel{background:#fff;font-weight:700}
+.dlg .fm{display:grid;grid-template-columns:130px 1fr;gap:7px 10px;padding:12px 14px}
+.dlg .fm label{color:#333;align-self:center}
+.fld{border:1px solid #bdbdbd;padding:3px 7px;background:#fff;position:relative;min-height:24px}
+.fld.dd::after{content:"▾";position:absolute;right:6px;color:#777}
+.dlg .ft{display:flex;justify-content:flex-end;gap:6px;padding:8px 10px;border-top:1px solid #ddd;background:#f6f6f6}
+.ctx{position:absolute;background:#fff;border:1px solid #9a9a9a;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:2;min-width:170px;padding:3px 0}
+.ctx div{padding:4px 14px;position:relative}
+.ctx hr{border:0;border-top:1px solid #ddd;margin:3px 0}
+.hl{outline:2.5px solid var(--coral);outline-offset:-1px;background-image:linear-gradient(rgba(255,111,89,.12),rgba(255,111,89,.12))}
+.n{position:absolute;right:-6px;top:-9px;width:20px;height:20px;border-radius:50%;background:var(--coral);color:#fff;font:700 12px/20px Inter,sans-serif;text-align:center;z-index:3;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.zone{position:absolute;inset:0;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14.5px;margin:8px 0 0;padding:0;list-style:none}
+.legend li{display:flex;gap:6px;align-items:baseline}
+.legend b{background:var(--coral);color:#fff;border-radius:50%;width:20px;height:20px;font:700 12px/20px Inter;text-align:center;flex:none}
+.foot{background:var(--green);color:#d6ebe3;font-size:14.5px}
+@media(max-width:600px){body{font-size:16px}table{font-size:13.5px}th,td{padding:6px 5px}h3{font-size:19px}.done{margin-left:0}}
+@media print{nav.toc,.cp,.seg,.done{display:none}.top{background:#fff;color:#000}.pve{min-width:0}}
+
+.stack td.m{white-space:normal}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>選課系統上線之後：快照、容器、Cloud-Init 與帳號權限</h1>
+<p>接續「選課系統不能停」的 web1 / web2 環境。主任交代四件新任務，對應 PVE 的四個功能：救回改壞的伺服器、用容器省資源、十分鐘開好三台測試機、讓工讀生只能管自己的機器。PVE 設定一律在網頁介面點選，VM 與容器內的 Linux 設定才用指令。</p>
+<div class="facts">
+<div><b>101 / 102</b><span>web1 / web2，沿用上週</span></div>
+<div><b>local › dump</b><span>備份檔放這裡</span></div>
+<div><b>CT 120 · .120</b><span>LXC 容器 ct-news</span></div>
+<div><b>950 → 121–123</b><span>Cloud-Init 範本與測試機</span></div>
+<div><b>s01@pve</b><span>工讀生帳號，只管 pool-s01</span></div>
+</div>
+<div class="route">
+<div class="seg" role="group" aria-label="切換架構圖單元">
+<button type="button" data-s="all" aria-pressed="true">全部</button>
+<button type="button" data-s="g1" aria-pressed="false">單元一 快照與備份</button>
+<button type="button" data-s="g2" aria-pressed="false">單元二 LXC</button>
+<button type="button" data-s="g3" aria-pressed="false">單元三 Cloud-Init</button>
+<button type="button" data-s="g4" aria-pressed="false">單元四 權限</button>
+</div>
+<div class="dia">
+<svg id="dia" viewBox="0 0 960 380" role="img" aria-label="本週架構圖：PVE-1 裡的 web1、web2、容器、Cloud-Init 範本與測試機、local 儲存，以及工讀生帳號只能看到的資源池">
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e6f5c8"/></marker>
+<marker id="arc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff6f59"/></marker>
+</defs>
+<!-- people -->
+<g>
+<rect x="14" y="60" width="160" height="76" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<text x="94" y="92" text-anchor="middle" style="font-weight:700">老師</text>
+<text x="94" y="116" text-anchor="middle" class="sm mono">root@pam</text>
+</g>
+<g class="g4">
+<rect x="14" y="226" width="160" height="76" rx="8" fill="#ff6f59"/>
+<text x="94" y="258" text-anchor="middle" style="font-weight:700">工讀生</text>
+<text x="94" y="282" text-anchor="middle" class="mono" style="font-size:13px">s01@pve</text>
+</g>
+<!-- PVE -->
+<rect x="196" y="16" width="750" height="350" rx="12" fill="#0a3f37" stroke="#4f8f80" stroke-dasharray="6 5"/>
+<text x="214" y="42" style="font-weight:700">PVE-1</text>
+<!-- web1/web2 -->
+<g>
+<rect x="216" y="58" width="156" height="62" rx="8" fill="#0d5a4d" stroke="#e6f5c8"/>
+<text x="294" y="84" text-anchor="middle" style="font-weight:700">101 web1</text>
+<text x="294" y="106" text-anchor="middle" class="sm mono">.10 · MASTER</text>
+<rect x="216" y="134" width="156" height="62" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<text x="294" y="160" text-anchor="middle" style="font-weight:700">102 web2</text>
+<text x="294" y="182" text-anchor="middle" class="sm mono">.11 · BACKUP</text>
+</g>
+<g class="g1">
+<circle cx="236" cy="216" r="7" fill="#ff6f59"/><text x="250" y="221" class="sm" style="font-size:12.5px;fill:#ffd2ca">快照 before-change</text>
+<path class="flow" d="M372 170C400 190 404 236 426 252" marker-end="url(#ar)"/>
+<text x="216" y="262" class="sm" style="font-size:12.5px">每晚 21:00 vzdump 備份</text>
+</g>
+<!-- storage -->
+<g>
+<ellipse cx="520" cy="212" rx="90" ry="12" fill="#e6f5c8"/>
+<rect x="430" y="212" width="180" height="88" fill="#e6f5c8"/>
+<ellipse cx="520" cy="300" rx="90" ry="12" fill="#c9e2a6"/>
+<text x="520" y="216" text-anchor="middle" class="mono" style="font-size:12px;fill:#00463c;font-weight:600">local /var/lib/vz</text>
+<text x="442" y="244" class="mono g1" style="font-size:11.5px;fill:#00463c">dump/ 備份檔</text>
+<text x="442" y="266" class="mono g2" style="font-size:11.5px;fill:#00463c">template/cache/ CT 範本</text>
+<text x="442" y="288" class="mono g3" style="font-size:11.5px;fill:#00463c">template/iso/ 雲端映像</text>
+</g>
+<!-- CT -->
+<g class="g2">
+<rect x="430" y="58" width="150" height="62" rx="8" fill="#0d5a4d" stroke="#e6f5c8" stroke-dasharray="4 3"/>
+<text x="505" y="84" text-anchor="middle" style="font-weight:700">CT 120 ct-news</text>
+<text x="505" y="106" text-anchor="middle" class="sm mono">.120 · 共用主機核心</text>
+<text x="505" y="142" text-anchor="middle" class="sm" style="font-size:12.5px">512 MiB 就能跑 nginx</text>
+</g>
+<!-- cloud-init -->
+<g class="g3">
+<rect x="626" y="150" width="124" height="62" rx="8" fill="#0d5a4d" stroke="#4f8f80"/>
+<text x="688" y="176" text-anchor="middle" style="font-weight:700">950 tpl-cloud</text>
+<text x="688" y="198" text-anchor="middle" class="sm">Cloud-Init 範本</text>
+<path class="flow" d="M750 172C766 150 766 92 784 90" marker-end="url(#ar)"/>
+<path class="flow" d="M750 181H784" marker-end="url(#ar)"/>
+<path class="flow" d="M750 190C766 212 766 270 784 272" marker-end="url(#ar)"/>
+<text x="688" y="236" text-anchor="middle" class="sm" style="font-size:12.5px">複製後只填 IP</text>
+</g>
+<g>
+<rect x="788" y="62" width="140" height="56" rx="8" fill="#0d5a4d" stroke="#4f8f80"/><text x="858" y="86" text-anchor="middle" style="font-weight:700">121 club1</text><text x="858" y="106" text-anchor="middle" class="sm mono">.121</text>
+<rect x="788" y="153" width="140" height="56" rx="8" fill="#0d5a4d" stroke="#4f8f80"/><text x="858" y="177" text-anchor="middle" style="font-weight:700">122 club2</text><text x="858" y="197" text-anchor="middle" class="sm mono">.122</text>
+<rect x="788" y="244" width="140" height="56" rx="8" fill="#0d5a4d" stroke="#4f8f80"/><text x="858" y="268" text-anchor="middle" style="font-weight:700">123 club3</text><text x="858" y="288" text-anchor="middle" class="sm mono">.123</text>
+</g>
+<g class="g4">
+<rect x="776" y="34" width="164" height="282" rx="10" fill="none" stroke="#ff6f59" stroke-width="2.5" stroke-dasharray="8 5"/>
+<text x="858" y="338" text-anchor="middle" style="font-weight:700;fill:#ffd2ca">pool-s01</text>
+<path d="M174 284C330 372 640 372 772 300" stroke="#ff6f59" stroke-width="3" fill="none" stroke-dasharray="6 6" marker-end="url(#arc)"/>
+<text x="520" y="334" text-anchor="middle" class="sm" style="fill:#ffd2ca">登入後只看得到這個池</text>
+</g>
+</svg>
+</div>
+<p id="cap" aria-live="polite"></p>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="章節"><div class="scroll">
+<a href="#story">本週任務</a><a href="#pre">課前檢查</a><a href="#u1">單元一 快照與備份</a><a href="#u2">單元二 LXC</a><a href="#u3">單元三 Cloud-Init</a><a href="#u4">單元四 權限</a><a href="#trouble">常見錯誤</a><a href="#teacher">教師手冊</a>
+</div></nav>
+
+<main>
+<section class="band" id="story"><div class="wrap">
+<h2>本週任務：主任又來了</h2>
+<p class="lead">選課系統的備援上線了，演練也通過。主任很滿意，接著丟來四件事。每件事對應一個 PVE 功能，做完四個單元就能交差。</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>單元</th><th>主任說</th><th>PVE 功能</th><th>做出來的東西</th><th>時間</th></tr></thead>
+<tbody>
+<tr><td><b>一</b></td><td>「工讀生改設定把 web1 弄壞了，備援雖然撐住，但 web1 要能救回來。以後每天晚上自動備份。」</td><td>Snapshot、Backup、排程、Restore</td><td>web1 快照、每晚 21:00 備份工作、還原測試機 111</td><td class="m">60 分</td></tr>
+<tr><td><b>二</b></td><td>「學校要一個公告網站，流量很小，主機記憶體不多了，不要再開一台 2 GB 的 VM。」</td><td>LXC 容器（Create CT）</td><td>CT 120 ct-news（.120）與 VM / CT 比較表</td><td class="m">40 分</td></tr>
+<tr><td><b>三</b></td><td>「社團下學期要三台測試機，各自固定 IP。上次裝一台花了 90 分鐘，這次十分鐘內給我。」</td><td>Cloud-Init 範本、Linked Clone</td><td>範本 950、VM 121 到 123（.121 到 .123）</td><td class="m">60 分</td></tr>
+<tr><td><b>四</b></td><td>「社團機器交給工讀生管，但他不能碰到選課系統，更不能進主機 Shell。」</td><td>使用者、群組、資源池、角色</td><td>s01@pve 帳號，只看得到 pool-s01</td><td class="m">40 分</td></tr>
+</tbody></table></div>
+<div class="two">
+<div><h4>繳交內容</h4>
+<ol><li>單元一：破壞前、破壞後、Rollback 後三張 web1 截圖，以及 local › Backups 清單截圖。</li><li>單元二：VM 與容器比較表（D3、D4）。</li><li>單元三：三台測試機的 Summary 截圖（顯示 IP）與部署計時。</li><li>單元四：用 s01 登入後的畫面截圖，與權限測試表（F6）。</li><li>四個單元的簡答題。</li></ol></div>
+<div><h4>本週新增的位址</h4>
+<div class="tbl"><table>
+<thead><tr><th>名稱</th><th class="m">ID</th><th class="m">IP</th></tr></thead>
+<tbody>
+<tr><td>還原測試機 web1-restore</td><td class="m">111</td><td>不接網路</td></tr>
+<tr><td>容器 ct-news</td><td class="m">120</td><td class="m">.120</td></tr>
+<tr><td>Cloud-Init 範本 tpl-cloud</td><td class="m">950</td><td>無</td></tr>
+<tr><td>測試機 club1 / club2 / club3</td><td class="m">121–123</td><td class="m">.121–.123</td></tr>
+</tbody></table></div>
+<p>IP 都在 192.168.100.0/24，閘道 .1，DNS 8.8.8.8。多組學生時的編號見<a href="#teacher">教師手冊</a>。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="pre" style="background:var(--panel)"><div class="wrap">
+<h2>課前檢查：上週的環境要還在</h2>
+<p class="lead">四個單元都建立在上週的 web1、web2、浮動 IP 上。開始前花 3 分鐘確認，不然單元一的實驗看不出效果。</p>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>chcp 65001
+curl http://10.24.4.114/whoami.txt</code></pre></div>
+<div class="ok"><b>確認</b>印出 <code>web1</code>。在 PVE 網頁左側，101 (web1) 和 102 (web2) 都是綠色三角形（執行中）。</div>
+<p>再看主機剩下多少空間。本週會多出備份檔、容器範本、雲端映像與四台新機器，大約要 15 GB。</p>
+<div class="path"><span>Datacenter</span><i>›</i><span>PVE-1</span><i>›</i><span>local (PVE-1)</span><i>›</i><span>Summary</span></div>
+<div class="ok"><b>確認</b>Usage 剩餘空間大於 20 GB。不夠時先告訴老師，不要自己刪檔案。</div>
+</div></section>
+
+<!-- ================= UNIT 1 ================= -->
+<section class="band" id="u1"><div class="wrap">
+<h2>單元一：快照與備份，把改壞的 web1 救回來</h2>
+<p class="lead">備援只保證「網站不停」，不保證「壞掉的那台自己會好」。這個單元先拍快照，再故意把 web1 改壞，看 web2 接手，然後一鍵倒轉回去。最後設定每晚自動備份，並把備份還原成另一台 VM，證明備份真的能用。</p>
+<div class="two">
+<div class="ok"><b>快照 Snapshot</b>在 VM 自己的磁碟檔裡做一個「存檔點」，幾秒完成，倒回去也只要幾秒。適合改設定、升級前用。VM 被刪掉或磁碟壞了，快照也跟著消失。</div>
+<div class="tip"><b>備份 Backup（vzdump）</b>把整台 VM 打包成一個獨立的檔案，放在 <code>local › Backups</code>（實際路徑 /var/lib/vz/dump）。VM 刪了也能還原，還可以還原成新的 VM ID。比較慢、比較佔空間。</div>
+</div>
+
+<div class="step" id="c1">
+<h3><span class="sid">C1</span>改設定前先拍快照<label class="done"><input type="checkbox" data-k="c1">完成</label></h3>
+<div class="path"><span>101 (web1)</span><i>›</i><span>Snapshots</span><i>›</i><span>Take Snapshot</span></div>
+<figure><div class="mk" id="m-snap"></div>
+<ul class="legend"><li><b>1</b>左側點 101 (web1)</li><li><b>2</b>中間點 Snapshots</li><li><b>3</b>按 Take Snapshot</li><li><b>4</b>Name 填 before-change</li><li><b>5</b>Include RAM 不要勾</li></ul></figure>
+<ol>
+<li>Name 填 <code>before-change</code>。名稱只能用英文、數字、底線和減號，開頭要是英文字母，不能有空格。</li>
+<li><b>Include RAM 不要勾</b>。勾了會把 2 GB 記憶體也存起來，佔空間又慢；不勾的話，倒回時 VM 會是關機狀態，再按 Start 即可。</li>
+<li>Description 寫 <code>上線版本，nginx 正常</code>，按 <b>Take Snapshot</b>。</li>
+</ol>
+<div class="ok"><b>確認</b>底部 Tasks 出現 <code>VM 101 - Snapshot</code> OK；清單出現 before-change，下面接著一行 NOW（代表目前狀態）。</div>
+</div>
+
+<div class="step" id="c2">
+<h3><span class="sid">C2</span>扮演工讀生：把 web1 改壞<label class="done"><input type="checkbox" data-k="c2">完成</label></h3>
+<p>先在自己電腦開著上週 B9 的連續測試，看整個過程網站有沒有停。</p>
+<p class="where">Windows cmd（第一個視窗，持續開著）</p>
+<div class="cb"><pre><code>cmd /v:on /c "for /L %i in (1,0,2) do @(echo !time! & curl -s -m 2 http://10.24.4.114/whoami.txt || echo DOWN) & timeout /t 1 >nul"</code></pre></div>
+<p class="where">VM（SSH）student@web1（第二個視窗）</p>
+<div class="cb"><pre><code>sudo rm -f /var/www/html/index.html /var/www/html/whoami.txt
+echo "這一行打錯了" | sudo tee -a /etc/nginx/nginx.conf
+sudo systemctl restart nginx
+sudo nginx -t
+ip -br a show ens18</code></pre></div>
+<ul>
+<li>第一行刪掉網頁，第二行在 nginx 設定檔最後加一行亂碼，模擬改錯設定。</li>
+<li><code>systemctl restart nginx</code> 會失敗，<code>nginx -t</code> 會指出第幾行有錯。</li>
+<li>nginx 停了，keepalived 的 chk_nginx 會在約 4 秒後讓出浮動 IP，所以最後一行只剩 .10，沒有 .100。</li>
+</ul>
+<div class="ok"><b>預期結果</b>第一個視窗從 <code>web1</code> 變成 <code>web2</code>，中間最多幾行 DOWN。網站沒停，這是上週備援的功勞；但 web1 本身已經壞了，網頁也被刪了。</div>
+<div class="tip"><b>想想看</b>如果改壞的是十幾個設定檔，而且不記得改了哪些，要怎麼修？這就是快照存在的理由。</div>
+</div>
+
+<div class="step" id="c3">
+<h3><span class="sid">C3</span>Rollback：倒回 before-change<label class="done"><input type="checkbox" data-k="c3">完成</label></h3>
+<div class="path"><span>101 (web1)</span><i>›</i><span>Snapshots</span><i>›</i><span>選 before-change</span><i>›</i><span>Rollback</span></div>
+<figure><div class="mk" id="m-roll"></div>
+<ul class="legend"><li><b>1</b>點選 before-change 那一列</li><li><b>2</b>按 Rollback，確認視窗按 Yes</li><li><b>3</b>倒回後 VM 是關機狀態，按 Start</li></ul></figure>
+<ol>
+<li>Rollback 會丟掉快照之後的所有變更，包括 C2 的破壞，也包括你在這之後做的其他事。</li>
+<li>Tasks 出現 OK 後，101 的圖示變灰（因為快照沒有存 RAM）。按上方 <b>Start</b>。</li>
+<li>約 30 秒後 web1 開機完成，keepalived 優先權 150 比 web2 高，把浮動 IP 搶回來。</li>
+</ol>
+<div class="ok"><b>確認</b>第一個視窗變回 <code>web1</code>；瀏覽器開 http://10.24.4.114 看到藍色的「目前由 web1 服務」。SSH 重新連進 web1，執行 <code>sudo nginx -t</code> 顯示 syntax is ok。</div>
+<div class="warn"><b>快照不要一直留著</b>快照越多、留越久，磁碟檔越大，VM 也會變慢。確定不需要時選它按 <b>Remove</b>。本單元結束前請保留 before-change，老師要檢查。</div>
+</div>
+
+<div class="step" id="c4">
+<h3><span class="sid">C4</span>手動備份一次 web1<label class="done"><input type="checkbox" data-k="c4">完成</label></h3>
+<div class="path"><span>101 (web1)</span><i>›</i><span>Backup</span><i>›</i><span>Backup now</span></div>
+<figure><div class="mk" id="m-bk"></div>
+<ul class="legend"><li><b>1</b>中間點 Backup</li><li><b>2</b>按 Backup now</li><li><b>3</b>Storage 選 local</li><li><b>4</b>Mode 選 Snapshot，VM 不用關機</li><li><b>5</b>Compression 選 ZSTD</li></ul></figure>
+<div class="tbl"><table>
+<thead><tr><th>欄位</th><th>填入</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>Storage</td><td><code>local</code></td><td>本機唯一的儲存，備份檔放到 /var/lib/vz/dump</td></tr>
+<tr><td>Mode</td><td><code>Snapshot</code></td><td>邊跑邊備份，網站不中斷；Stop 模式最一致但要停機</td></tr>
+<tr><td>Compression</td><td><code>ZSTD (fast and good)</code></td><td>又快壓縮率又好</td></tr>
+<tr><td>Notes</td><td><code>{{guestname}} 手動備份</code></td><td>會出現在備份清單，之後好辨認</td></tr>
+</tbody></table></div>
+<p>按 <b>Backup</b>，會跳出工作紀錄視窗。等到最後一行出現 <code>TASK OK</code>，大約 1 到 3 分鐘。</p>
+<div class="ok"><b>確認</b>101 › Backup 清單多一筆，檔名像 <code>vzdump-qemu-101-2026_12_16-10_15_02.vma.zst</code>，大小約 1 到 2 GB。</div>
+<div class="tip"><b>快照會被備份進去嗎？</b>不會。備份只包含「目前狀態（NOW）」，所以還原出來的 VM 沒有 before-change 快照。</div>
+</div>
+
+<div class="step" id="c5">
+<h3><span class="sid">C5</span>設定排程：每晚 21:00 自動備份 web1、web2<label class="done"><input type="checkbox" data-k="c5">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>Backup</span><i>›</i><span>Add</span></div>
+<figure><div class="mk" id="m-job"></div>
+<ul class="legend"><li><b>1</b>左側點 Datacenter</li><li><b>2</b>中間點 Backup（在 Datacenter 這一層，不是 VM 那一層）</li><li><b>3</b>Schedule 輸入 21:00</li><li><b>4</b>勾選 101 和 102</li><li><b>5</b>切到 Retention 頁籤設定保留份數</li></ul></figure>
+<div class="tbl"><table class="stack">
+<thead><tr><th>頁籤</th><th>欄位</th><th>填入</th></tr></thead>
+<tbody>
+<tr><td>General</td><td>Node / Storage</td><td><code>-- All --</code> / <code>local</code></td></tr>
+<tr><td>General</td><td>Schedule</td><td>直接輸入 <code>21:00</code>（每天 21:00）；只要平日可輸入 <code>mon..fri 21:00</code></td></tr>
+<tr><td>General</td><td>Selection mode</td><td><code>Include selected VMs</code>，下方清單勾 101、102</td></tr>
+<tr><td>General</td><td>Mode / Compression</td><td><code>Snapshot</code> / <code>ZSTD</code></td></tr>
+<tr><td>Retention</td><td>Keep all backups</td><td>取消勾選</td></tr>
+<tr><td>Retention</td><td>Keep Last</td><td><code>3</code>，只留最新 3 份，舊的自動刪掉</td></tr>
+<tr><td>Note Template</td><td>Backup Notes</td><td><code>{{guestname}} 排程備份</code></td></tr>
+</tbody></table></div>
+<p>按 <b>Create</b>。清單出現一筆工作，選它按上方 <b>Run now</b> 立刻試跑一次，不用等到晚上。</p>
+<div class="ok"><b>確認</b>Tasks 出現 <code>Backup Job</code> OK；Next Run 欄位顯示今天或明天 21:00。</div>
+<div class="warn"><b>備份放在同一顆硬碟</b>local 和 VM 在同一顆 NVMe 上，這顆硬碟壞了，VM 和備份一起不見。真正的做法是備份到另一台機器（NFS、Proxmox Backup Server）。本課先學操作，觀念寫進簡答題。</div>
+</div>
+
+<div class="step" id="c6">
+<h3><span class="sid">C6</span>還原成新 VM 111，證明備份能用<label class="done"><input type="checkbox" data-k="c6">完成</label></h3>
+<p>沒還原過的備份不算備份。這一步把 C4 的檔案還原成<b>新的</b> VM 111，不動到線上的 web1。</p>
+<div class="path"><span>local (PVE-1)</span><i>›</i><span>Backups</span><i>›</i><span>選 101 的備份</span><i>›</i><span>Restore</span></div>
+<figure><div class="mk" id="m-restore"></div>
+<ul class="legend"><li><b>1</b>左側點 local (PVE-1)</li><li><b>2</b>中間點 Backups</li><li><b>3</b>選 C4 那一筆，按 Restore</li><li><b>4</b>VM 填 111</li><li><b>5</b>Unique 要勾</li><li><b>6</b>Start after restore 不要勾</li></ul></figure>
+<div class="tbl"><table>
+<thead><tr><th>欄位</th><th>填入</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td>Storage</td><td><code>local</code></td><td></td></tr>
+<tr><td>VM</td><td><code>111</code></td><td>新的 ID，不會覆蓋 101</td></tr>
+<tr><td>Unique</td><td>勾選</td><td>產生新的網卡 MAC，避免和 web1 相同</td></tr>
+<tr><td>Start after restore</td><td><b>不要勾</b></td><td>先拔網路再開機，原因見下方</td></tr>
+<tr><td>Override Settings › Name</td><td><code>web1-restore</code></td><td>不然名字也叫 web1，容易點錯</td></tr>
+</tbody></table></div>
+<div class="err"><b>為什麼一定要先拔網路</b>111 是 web1 的完整複製：IP 也是 .10，keepalived 也是 MASTER 優先權 150。直接開機會和 web1 搶 IP、搶浮動 IP，選課網站會亂跳。</div>
+<p>還原完成後拔網路：</p>
+<div class="path"><span>111 (web1-restore)</span><i>›</i><span>Hardware</span><i>›</i><span>Network Device (net0)</span><i>›</i><span>Edit</span><i>›</i><span>勾 Disconnect</span></div>
+<figure><div class="mk" id="m-disc"></div>
+<ul class="legend"><li><b>1</b>選 Network Device (net0)</li><li><b>2</b>按 Edit</li><li><b>3</b>勾選 Disconnect，按 OK</li></ul></figure>
+<p>Network Device 那一列出現 <code>link_down=1</code> 才按 <b>Start</b>。開機後到 <b>Console</b> 用 student 登入（Console 不能貼上，指令要手打）：</p>
+<p class="where">VM Console：111 (web1-restore)</p>
+<div class="cb"><pre><code>hostname
+cat /var/www/html/whoami.txt
+ip -br a show ens18</code></pre></div>
+<div class="ok"><b>確認</b>依序印出 <code>web1</code>、<code>web1</code>，網卡狀態是 <code>DOWN</code> 或 <code>NO-CARRIER</code>。資料完整，網路隔離，備份可用。</div>
+<p>驗證完把 111 刪掉，釋放空間：</p>
+<div class="path"><span>111 (web1-restore)</span><i>›</i><span>Shutdown ▾</span><i>›</i><span>Stop</span><i>›</i><span>More ▾</span><i>›</i><span>Remove</span></div>
+<p>Remove 視窗要輸入 <code>111</code> 確認，並勾選 <b>Purge from job configurations</b> 和 <b>Destroy unreferenced disks owned by guest</b>。<b>看清楚是 111 再刪</b>，不是 101。</p>
+</div>
+
+<h4>單元一簡答</h4>
+<ol>
+<li>快照和備份各適合什麼時候用？各舉一個例子。</li>
+<li>如果 PVE-1 的硬碟整顆壞掉，C5 的備份還在嗎？要怎麼改善？</li>
+<li>C2 時網站沒有停，為什麼還需要 C3？</li>
+</ol>
+</div></section>
+
+<!-- ================= UNIT 2 ================= -->
+<section class="band" id="u2" style="background:var(--panel)"><div class="wrap">
+<h2>單元二：LXC 容器，用 512 MB 跑一個公告網站</h2>
+<p class="lead">VM 模擬一整台電腦，有自己的核心；容器（CT）直接借用 PVE 主機的 Linux 核心，只隔離出自己的檔案和程式。所以開機只要幾秒、記憶體用很少。這個單元做一個公告網站容器，再和 web2 比較開機速度與資源。</p>
+
+<div class="step" id="d1">
+<h3><span class="sid">D1</span>下載 Ubuntu 容器範本<label class="done"><input type="checkbox" data-k="d1">完成</label></h3>
+<div class="path"><span>local (PVE-1)</span><i>›</i><span>CT Templates</span><i>›</i><span>Templates</span></div>
+<figure><div class="mk" id="m-ctt"></div>
+<ul class="legend"><li><b>1</b>左側點 local (PVE-1)</li><li><b>2</b>中間點 CT Templates</li><li><b>3</b>按 Templates</li><li><b>4</b>Search 輸入 ubuntu，選 ubuntu-24.04-standard</li><li><b>5</b>按 Download</li></ul></figure>
+<p>容器範本不是 ISO，不用安裝，下載後直接就能建立容器。檔案約 130 MB，Tasks 出現 OK 即完成。</p>
+<div class="tip"><b>版本號可能不一樣</b>清單上的完整名稱像 <code>ubuntu-24.04-standard_24.04-2_amd64.tar.zst</code>，後面的數字會隨更新改變，選 24.04 standard 那一個就對了。老師已經下載過的話，CT Templates 清單裡會直接看到。</div>
+</div>
+
+<div class="step" id="d2">
+<h3><span class="sid">D2</span>建立容器 CT 120 ct-news<label class="done"><input type="checkbox" data-k="d2">完成</label></h3>
+<p>按右上角 <b>Create CT</b>（在 Create VM 旁邊），照下表逐頁填。</p>
+<figure><div class="mk" id="m-ct"></div>
+<ul class="legend"><li><b>1</b>Network 頁籤</li><li><b>2</b>Bridge 選 vmbr1</li><li><b>3</b>IPv4 選 Static</li><li><b>4</b>填 192.168.100.120/24 與閘道 .1</li></ul></figure>
+<div class="tbl"><table class="stack">
+<thead><tr><th>頁籤</th><th>欄位</th><th>填入</th><th>原因</th></tr></thead>
+<tbody>
+<tr><td>General</td><td>Node / CT ID / Hostname</td><td><code>PVE-1</code> / <code>120</code> / <code>ct-news</code></td><td></td></tr>
+<tr><td>General</td><td>Unprivileged container / Nesting</td><td>都保持勾選（預設）</td><td>容器裡的 root 對應到主機上的一般帳號，比較安全</td></tr>
+<tr><td>General</td><td>Password / Confirm password</td><td>老師指定的密碼</td><td>這是容器的 root 密碼</td></tr>
+<tr><td>Template</td><td>Storage / Template</td><td><code>local</code> / D1 下載的 ubuntu-24.04-standard</td><td></td></tr>
+<tr><td>Disks</td><td>Storage / Disk size</td><td><code>local</code> / <code>4</code> GiB</td><td>VM 給 16 GiB，容器 4 GiB 就夠</td></tr>
+<tr><td>CPU</td><td>Cores</td><td><code>1</code></td><td></td></tr>
+<tr><td>Memory</td><td>Memory / Swap</td><td><code>512</code> / <code>512</code> MiB</td><td>web1 給 2048</td></tr>
+<tr><td>Network</td><td>Name / Bridge</td><td><code>eth0</code> / <code>vmbr1</code></td><td>容器網卡叫 eth0，不是 ens18</td></tr>
+<tr><td>Network</td><td>IPv4 / IPv4/CIDR / Gateway</td><td><code>Static</code> / <code>192.168.100.120/24</code> / <code>192.168.100.1</code></td><td>vmbr1 沒有 DHCP，一定要填固定 IP</td></tr>
+<tr><td>DNS</td><td>DNS servers</td><td><code>8.8.8.8</code></td><td></td></tr>
+<tr><td>Confirm</td><td>Start after created</td><td>打勾，按 Finish</td><td></td></tr>
+</tbody></table></div>
+<div class="ok"><b>確認</b>左側出現 120 (ct-news)，圖示和 VM 不同。Tasks 視窗從按下 Finish 到 OK，通常不到 30 秒，比安裝一台 VM 快很多。</div>
+</div>
+
+<div class="step" id="d3">
+<h3><span class="sid">D3</span>開機計時：容器對 VM<label class="done"><input type="checkbox" data-k="d3">完成</label></h3>
+<p>用 web1 當「碼表」：它會一直嘗試連對方的 SSH（22 port），連上就印出花了幾秒。先準備好指令，再到網頁按 Start，兩邊越接近同時越準。</p>
+<h4>1. 先把 web2 和 ct-news 都關機</h4>
+<p>左側點 <b>102 (web2) › Shutdown</b>；再點 <b>120 (ct-news) › Shutdown</b>。web2 是備援機，關掉不影響網站。等兩個圖示都變灰。</p>
+<h4>2. 量容器</h4>
+<p class="where">VM（SSH）student@web1</p>
+<div class="cb"><pre><code>T=192.168.100.120; s=$(date +%s%3N); until nc -z -w1 $T 22 2&gt;/dev/null; do sleep 0.2; done; e=$(date +%s%3N); echo "$T 開機到 SSH 可連：$(( (e-s)/1000 )).$(( (e-s)%1000/100 )) 秒"</code></pre></div>
+<p>貼上按 Enter 後，馬上到網頁點 <b>120 (ct-news) › Start</b>。</p>
+<h4>3. 量 VM</h4>
+<p>把第一行的 <code>T=192.168.100.120</code> 改成 <code>T=192.168.100.11</code> 再執行一次，馬上點 <b>102 (web2) › Start</b>。</p>
+<div class="tip"><b>指令在做什麼</b><code>date +%s%3N</code> 取得毫秒；<code>nc -z</code> 只測試 22 port 能不能連，連不上就等 0.2 秒再試；連上後相減得到秒數。</div>
+<div class="ok"><b>預期結果</b>容器大約 2 到 5 秒，VM 大約 20 到 40 秒。web2 開回來後，確認 <code>sudo systemctl status keepalived</code> 是 BACKUP。</div>
+</div>
+
+<div class="step" id="d4">
+<h3><span class="sid">D4</span>在容器裡架公告網站，並比較資源<label class="done"><input type="checkbox" data-k="d4">完成</label></h3>
+<div class="path"><span>120 (ct-news)</span><i>›</i><span>Console</span></div>
+<p>容器的 Console 是文字終端機，<b>可以貼上</b>（Ctrl+Shift+V 或右鍵）。帳號 <code>root</code>，密碼是 D2 設定的。</p>
+<p class="where">CT Console：root@ct-news</p>
+<div class="cb"><pre><code>apt update
+apt install -y nginx
+cat &gt; /var/www/html/index.html &lt;&lt;'EOF'
+&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-Hant"&gt;&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;QQ 大學公告&lt;/title&gt;
+&lt;style&gt;body{font-family:sans-serif;text-align:center;padding-top:80px;background:#e3f6e3}&lt;/style&gt;
+&lt;/head&gt;&lt;body&gt;&lt;h1&gt;QQ 大學公告&lt;/h1&gt;&lt;p&gt;本網站跑在 LXC 容器 ct-news&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;
+EOF
+echo ct-news &gt; /var/www/html/whoami.txt
+curl -s http://localhost/whoami.txt</code></pre></div>
+<p>容器裡已經是 root，所以不用 sudo。確認印出 <code>ct-news</code> 後，同一組指令分別在容器與 web2 執行，把結果填進比較表：</p>
+<p class="where">CT Console 與 VM（SSH）student@web2 各執行一次</p>
+<div class="cb"><pre><code>uname -r
+free -m | head -2
+df -h / | tail -1
+ps -e --no-headers | wc -l</code></pre></div>
+<div class="tbl"><table>
+<thead><tr><th>比較項目</th><th>web2（VM 102）</th><th>ct-news（CT 120）</th></tr></thead>
+<tbody>
+<tr><td>開機到 SSH 可連（D3）</td><td></td><td></td></tr>
+<tr><td>核心版本 <code>uname -r</code></td><td></td><td></td></tr>
+<tr><td>記憶體 used（MiB）</td><td></td><td></td></tr>
+<tr><td>磁碟 used</td><td></td><td></td></tr>
+<tr><td>程序數量</td><td></td><td></td></tr>
+<tr><td>Summary 頁的 Memory usage</td><td></td><td></td></tr>
+</tbody></table></div>
+<div class="ok"><b>重點觀察</b>容器的核心版本會是 <code>6.8.12-…-pve</code>，和 PVE 主機一樣，因為它根本沒有自己的核心；web2 顯示的是 Ubuntu 自己的核心。容器的記憶體用量大約只有 VM 的十分之一。</div>
+<p>最後從 web1 測容器網站（內網互通）：</p>
+<p class="where">VM（SSH）student@web1</p>
+<div class="cb"><pre><code>curl -s http://192.168.100.120/whoami.txt</code></pre></div>
+</div>
+
+<div class="step" id="d5">
+<h3><span class="sid">D5</span>從主機看穿容器（觀察，不修改）<label class="done"><input type="checkbox" data-k="d5">完成</label></h3>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code>ps -ef | grep "nginx: master" | grep -v grep
+ps -ef | grep "kvm -id 102" | grep -v grep | cut -c1-120</code></pre></div>
+<p>第一行會看到兩個以上的 nginx：容器裡的 nginx 直接出現在主機的程序清單上（web1、web2 的 nginx 則看不到）。第二行只會看到一個 <code>kvm</code> 程序，web2 裡面的所有東西都包在它裡面。</p>
+<div class="tip"><b>這代表什麼</b>容器和主機共用核心，所以快、省資源；但隔離比 VM 弱，核心有漏洞時影響所有容器。容器也不能跑 Windows，不能換核心版本。</div>
+</div>
+
+<h4>單元二簡答</h4>
+<ol>
+<li>為什麼容器開機比 VM 快這麼多？用 D4 的核心版本來說明。</li>
+<li>選課系統（web1、web2）適合改成容器嗎？列出一個理由支持、一個理由反對。</li>
+<li>什麼情況一定要用 VM，不能用容器？</li>
+</ol>
+</div></section>
+
+<!-- ================= UNIT 3 ================= -->
+<section class="band" id="u3"><div class="wrap">
+<h2>單元三：Cloud-Init 範本，十分鐘開好三台固定 IP 的測試機</h2>
+<p class="lead">上週的範本 900 是「裝好再清理」的 VM，每台複製出來都要 SSH 進 .9 改 IP、改主機名稱。Cloud-Init 反過來：用 Ubuntu 官方做好的雲端映像當範本，複製時在 PVE 網頁填好 IP、帳號、SSH 金鑰，第一次開機時 VM 自己設定好。</p>
+<div class="two">
+<div class="ok"><b>上週的做法（範本 900）</b>安裝 Ubuntu 約 60 分鐘 → 清理 machine-id → 每台複製後 SSH 進 .9 改 IP 與名稱 → 重開。一次只能開一台新機，不然 IP 衝突。</div>
+<div class="tip"><b>這週的做法（範本 950）</b>下載雲端映像 → 做一次範本 → 複製後在 Cloud-Init 頁籤填 IP → Start。主機名稱自動等於 VM 名稱，三台可以同時開。</div>
+</div>
+
+<div class="step" id="e1">
+<h3><span class="sid">E1</span>下載 Ubuntu 雲端映像（cloud image）<label class="done"><input type="checkbox" data-k="e1">完成</label></h3>
+<div class="path"><span>local (PVE-1)</span><i>›</i><span>ISO Images</span><i>›</i><span>Download from URL</span></div>
+<ol>
+<li>URL 貼上下方網址，按 <b>Query URL</b>，File name 自動填成 <code>noble-server-cloudimg-amd64.img</code>。</li>
+<li>Advanced › Hash algorithm 選 <b>SHA-256</b>，Checksum 填同一個資料夾 <code>SHA256SUMS</code> 檔裡這個檔名的值。</li>
+<li>按 <b>Download</b>，約 600 MB。</li>
+</ol>
+<div class="cb"><pre><code>https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img</code></pre></div>
+<div class="tip"><b>這不是安裝光碟</b>cloud image 是一顆「已經裝好 Ubuntu 的硬碟」，副檔名 .img。放在 ISO Images 只是借個地方下載，下一步會把它變成 VM 的硬碟。網址中的 noble 是 24.04；要用 26.04 時把兩處 noble 換成 resolute。</div>
+</div>
+
+<div class="step" id="e2">
+<h3><span class="sid">E2</span>建立沒有硬碟的 VM 950<label class="done"><input type="checkbox" data-k="e2">完成</label></h3>
+<p>按 <b>Create VM</b>，和上週 A4 差在：不掛光碟、把預設硬碟刪掉、建好不要開機。</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>頁籤</th><th>欄位</th><th>填入</th></tr></thead>
+<tbody>
+<tr><td>General</td><td>VM ID / Name</td><td><code>950</code> / <code>tpl-cloud</code></td></tr>
+<tr><td>OS</td><td>媒體</td><td>選 <b>Do not use any media</b></td></tr>
+<tr><td>System</td><td>Qemu Agent</td><td>打勾</td></tr>
+<tr><td>Disks</td><td>scsi0</td><td>按該列右邊的<b>垃圾桶</b>刪掉，頁面顯示沒有磁碟</td></tr>
+<tr><td>CPU</td><td>Sockets / Cores</td><td><code>1</code> / <code>2</code></td></tr>
+<tr><td>Memory</td><td>Memory (MiB)</td><td><code>1024</code></td></tr>
+<tr><td>Network</td><td>Bridge / Model</td><td><code>vmbr1</code> / <code>VirtIO</code></td></tr>
+<tr><td>Confirm</td><td>Start after created</td><td><b>不要勾</b>，按 Finish</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="step" id="e3">
+<h3><span class="sid">E3</span>把雲端映像變成 VM 950 的硬碟<label class="done"><input type="checkbox" data-k="e3">完成</label></h3>
+<p>PVE 8.4 的網頁介面不能直接「匯入磁碟」，所以這一步要在 Shell 執行一行，其他都回到網頁。</p>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code>qm disk import 950 /var/lib/vz/template/iso/noble-server-cloudimg-amd64.img local --format qcow2</code></pre></div>
+<p>最後出現 <code>Successfully imported disk as 'unused0:local:950/vm-950-disk-0.qcow2'</code> 就成功。回到網頁：</p>
+<div class="path"><span>950 (tpl-cloud)</span><i>›</i><span>Hardware</span><i>›</i><span>Unused Disk 0</span><i>›</i><span>Edit</span></div>
+<ol>
+<li>雙擊 <b>Unused Disk 0</b>（或選它按 Edit），Bus/Device 選 <code>SCSI 0</code>，勾 <b>Discard</b>，按 <b>Add</b>。這一列變成 Hard Disk (scsi0)。</li>
+<li>選 <b>Hard Disk (scsi0)</b> › 上方 <b>Disk Action ▾</b> › <b>Resize</b>，Size Increment 填 <code>8</code>，按 Resize disk。雲端映像只有 3.5 GB，加大才有空間裝東西，第一次開機時會自動擴充分割區。</li>
+</ol>
+</div>
+
+<div class="step" id="e4">
+<h3><span class="sid">E4</span>加上 CloudInit Drive、序列埠、開機順序<label class="done"><input type="checkbox" data-k="e4">完成</label></h3>
+<div class="path"><span>950 (tpl-cloud)</span><i>›</i><span>Hardware</span><i>›</i><span>Add ▾</span><i>›</i><span>CloudInit Drive</span></div>
+<figure><div class="mk" id="m-ci"></div>
+<ul class="legend"><li><b>1</b>中間點 Hardware</li><li><b>2</b>按 Add</li><li><b>3</b>選 CloudInit Drive，Bus 選 IDE、Storage 選 local</li><li><b>4</b>Hard Disk (scsi0) 已經是 E3 匯入的雲端映像</li></ul></figure>
+<ol>
+<li><b>Add › CloudInit Drive</b>：Bus/Device <code>IDE</code>，Storage <code>local</code>，按 Add。這是一張小小的虛擬光碟，PVE 會把你填的 IP、帳號寫進去，VM 開機時讀它。</li>
+<li><b>Add › Serial Port</b>：Serial Port <code>0</code>，按 Add。</li>
+<li>雙擊 <b>Display</b>，Graphic card 選 <code>Serial terminal 0 (serial0)</code>，按 OK。雲端映像的畫面輸出在序列埠，這樣 Console 才看得到字，而且<b>可以貼上</b>。</li>
+<li>中間點 <b>Options › Boot Order</b> › Edit：勾 <code>scsi0</code> 並拖到第一個，取消 <code>ide2</code>、<code>net0</code>，按 OK。</li>
+</ol>
+</div>
+
+<div class="step" id="e5">
+<h3><span class="sid">E5</span>產生 SSH 金鑰，填寫 Cloud-Init 共同設定<label class="done"><input type="checkbox" data-k="e5">完成</label></h3>
+<p>Ubuntu 雲端映像預設<b>不允許用密碼 SSH 登入</b>，所以要用金鑰。先在自己電腦產生一組：</p>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>ssh-keygen -t ed25519
+type %USERPROFILE%\.ssh\id_ed25519.pub</code></pre></div>
+<p><code>ssh-keygen</code> 問三個問題都直接按 Enter。已經有金鑰時會問是否覆寫，回答 <code>n</code>，直接用舊的。第二行印出一行 <code>ssh-ed25519 AAAA… 使用者@電腦</code>，整行複製。</p>
+<div class="path"><span>950 (tpl-cloud)</span><i>›</i><span>Cloud-Init</span></div>
+<figure><div class="mk" id="m-cit"></div>
+<ul class="legend"><li><b>1</b>中間點 Cloud-Init</li><li><b>2</b>User 填 student</li><li><b>3</b>SSH public key 貼上剛剛那一行</li><li><b>4</b>Upgrade packages 改成 No</li><li><b>5</b>IP Config 在範本先不填，複製後每台各自填</li></ul></figure>
+<div class="tbl"><table>
+<thead><tr><th>項目</th><th>填入</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>User</td><td><code>student</code></td><td>和上週一樣</td></tr>
+<tr><td>Password</td><td>老師指定的密碼</td><td>Console 登入與 sudo 用</td></tr>
+<tr><td>DNS servers</td><td><code>8.8.8.8</code></td><td></td></tr>
+<tr><td>SSH public key</td><td>貼上 id_ed25519.pub 的內容</td><td>Edit 視窗也可以按 Load SSH Key File 選檔案</td></tr>
+<tr><td>Upgrade packages</td><td><code>No</code></td><td>預設 Yes 會讓第一次開機先更新，三台一起跑要很久</td></tr>
+<tr><td>IP Config (net0)</td><td>先不填</td><td>每台不同，E7 再填</td></tr>
+</tbody></table></div>
+<p>每一項都是雙擊後在視窗修改，按 OK。</p>
+</div>
+
+<div class="step" id="e6">
+<h3><span class="sid">E6</span>轉成範本（不用開機、不用清理）<label class="done"><input type="checkbox" data-k="e6">完成</label></h3>
+<p>左側 <b>950 (tpl-cloud)</b> 按右鍵 › <b>Convert to template</b> › Yes。</p>
+<div class="ok"><b>為什麼不用做上週 A8 的清理？</b>雲端映像從來沒開過機，裡面沒有 machine-id、沒有 SSH 主機金鑰、沒有舊 IP。每台複製品第一次開機時，cloud-init 才產生屬於自己的身分。</div>
+</div>
+
+<div class="step" id="e7">
+<h3><span class="sid">E7</span>計時開始：複製三台，各填一個 IP<label class="done"><input type="checkbox" data-k="e7">完成</label></h3>
+<p>看一下時鐘，記下開始時間。在 950 上按右鍵 › <b>Clone</b>：</p>
+<div class="tbl"><table>
+<thead><tr><th>VM ID</th><th>Name</th><th>Mode</th><th>IP Config (net0)</th></tr></thead>
+<tbody>
+<tr><td class="m">121</td><td class="m">club1</td><td>Linked Clone</td><td class="m">192.168.100.121/24，gw 192.168.100.1</td></tr>
+<tr><td class="m">122</td><td class="m">club2</td><td>Linked Clone</td><td class="m">192.168.100.122/24，gw 192.168.100.1</td></tr>
+<tr><td class="m">123</td><td class="m">club3</td><td>Linked Clone</td><td class="m">192.168.100.123/24，gw 192.168.100.1</td></tr>
+</tbody></table></div>
+<p>這次 Mode 用預設的 <b>Linked Clone</b>：新 VM 只記錄和範本不同的部分，幾秒就複製完，也幾乎不佔空間。三台都複製好後，逐台設定 IP：</p>
+<div class="path"><span>121 (club1)</span><i>›</i><span>Cloud-Init</span><i>›</i><span>IP Config (net0)</span><i>›</i><span>Edit</span></div>
+<figure><div class="mk" id="m-ip"></div>
+<ul class="legend"><li><b>1</b>左側點 121 (club1)</li><li><b>2</b>雙擊 IP Config (net0)</li><li><b>3</b>IPv4 選 Static</li><li><b>4</b>填 IP 與閘道，按 OK</li></ul></figure>
+<p>122、123 照做，IP 換成 .122、.123。三台都填好後，依序點 <b>Start</b>，三台可以同時開。</p>
+<div class="ok"><b>確認</b>約 1 分鐘後，點 121 › <b>Console</b> 看到 <code>club1 login:</code>，主機名稱已經自動變成 VM 名稱。</div>
+<div class="warn"><b>Linked Clone 會綁住範本</b>只要 121 到 123 還在，範本 950 就不能刪。正式環境多半用 Full Clone；測試機、上課用 Linked Clone 最省空間。</div>
+</div>
+
+<div class="step" id="e8">
+<h3><span class="sid">E8</span>用金鑰 SSH 進去，計時結束<label class="done"><input type="checkbox" data-k="e8">完成</label></h3>
+<p class="where">Windows cmd</p>
+<div class="cb"><pre><code>ssh -J jump@10.24.4.114 student@192.168.100.121</code></pre></div>
+<p>只會問一次 jump 的密碼；進 VM 那一段用金鑰，不用密碼。</p>
+<p class="where">VM（SSH）student@club1</p>
+<div class="cb"><pre><code>hostname
+ip -br a show eth0 2&gt;/dev/null || ip -br a
+cloud-init status
+sudo apt update &amp;&amp; sudo apt install -y qemu-guest-agent
+sudo systemctl start qemu-guest-agent</code></pre></div>
+<ul>
+<li><code>cloud-init status</code> 應顯示 <code>status: done</code>，代表第一次開機的設定都跑完了。</li>
+<li>雲端映像沒有預裝 Guest Agent，裝好後 PVE 的 Summary 才看得到 IP。</li>
+<li>網卡名稱可能是 eth0 或 ens18，第二行兩種都會顯示。</li>
+</ul>
+<p>122、123 照做（換 IP）。全部完成後記下結束時間。</p>
+<div class="ok"><b>確認</b>三台 Summary 的 IPs 欄位都顯示正確 IP。從開始到這裡應該在 10 到 15 分鐘內，對照上週 A1 到 B1 的時間。</div>
+<div class="tip"><b>開機後才改 Cloud-Init 設定</b>例如改 IP：改完要按 Cloud-Init 頁上方的 <b>Regenerate Image</b>，再 Reboot VM。已經開過機的 VM，部分設定（例如使用者）不會重跑。</div>
+</div>
+
+<h4>單元三簡答</h4>
+<ol>
+<li>Linked Clone 和 Full Clone 各有什麼優缺點？選課系統的 web1、web2 該用哪一種？</li>
+<li>為什麼 Cloud-Init 範本不用做上週 A8 的清理步驟？</li>
+<li>如果要開 30 台給全班，用上週的方法和這週的方法，各要花多少時間？</li>
+</ol>
+</div></section>
+
+<!-- ================= UNIT 4 ================= -->
+<section class="band" id="u4" style="background:var(--panel)"><div class="wrap">
+<h2>單元四：帳號與權限，讓工讀生只能管社團的機器</h2>
+<p class="lead">到現在大家都用 root@pam 登入，等於拿著整台主機的鑰匙。這個單元建立工讀生帳號 s01，把 121 到 123 放進資源池 pool-s01，只把這個池的權限給他。PVE 的權限一律是「誰（使用者或群組）＋在哪裡（路徑）＋能做什麼（角色）」。</p>
+<div class="tbl"><table>
+<thead><tr><th>名詞</th><th>意思</th><th>本單元</th></tr></thead>
+<tbody>
+<tr><td>Realm</td><td>帳號從哪裡來。pam 是主機的 Linux 帳號，pve 是只存在 PVE 網頁的帳號</td><td>s01 用 <code>pve</code>，不能登入主機 SSH</td></tr>
+<tr><td>Group</td><td>一群帳號，權限給群組，全班一次設好</td><td><code>students</code></td></tr>
+<tr><td>Pool</td><td>把幾台 VM（也可加儲存）綁成一包，權限給整包</td><td><code>pool-s01</code>：121、122、123</td></tr>
+<tr><td>Role</td><td>一組權限的名稱，PVE 內建好幾種</td><td>PVEVMAdmin、PVEDatastoreUser、PVESDNUser</td></tr>
+<tr><td>Path</td><td>權限作用在哪裡，往下層繼承（Propagate）</td><td><code>/pool/pool-s01</code>、<code>/storage/local</code>、<code>/sdn/zones/localnetwork</code></td></tr>
+</tbody></table></div>
+
+<div class="step" id="f1">
+<h3><span class="sid">F1</span>建立群組 students 和帳號 s01<label class="done"><input type="checkbox" data-k="f1">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>Permissions</span><i>›</i><span>Groups</span><i>›</i><span>Create</span></div>
+<p>Name 填 <code>students</code>，Comment 填 <code>本學期修課學生</code>，按 Create。</p>
+<div class="path"><span>Datacenter</span><i>›</i><span>Permissions</span><i>›</i><span>Users</span><i>›</i><span>Add</span></div>
+<figure><div class="mk" id="m-user"></div>
+<ul class="legend"><li><b>1</b>Datacenter › Permissions 下面的 Users</li><li><b>2</b>按 Add</li><li><b>3</b>Realm 選 Proxmox VE authentication server</li><li><b>4</b>Group 選 students</li><li><b>5</b>Expire 設學期結束日</li></ul></figure>
+<div class="tbl"><table>
+<thead><tr><th>欄位</th><th>填入</th></tr></thead>
+<tbody>
+<tr><td>User name</td><td><code>s01</code></td></tr>
+<tr><td>Realm</td><td><code>Proxmox VE authentication server</code>（登入時是 s01@pve）</td></tr>
+<tr><td>Password / Confirm password</td><td>至少 8 個字元</td></tr>
+<tr><td>Group</td><td><code>students</code></td></tr>
+<tr><td>Expire</td><td><code>2027-01-31</code>，學期結束自動停用</td></tr>
+<tr><td>Enabled</td><td>勾選</td></tr>
+<tr><td>First Name / Comment</td><td><code>工讀生</code> / <code>社團測試機管理</code></td></tr>
+</tbody></table></div>
+<div class="tip"><b>和上週的 jump 帳號不一樣</b>jump 是 PVE 主機上的 Linux 帳號（pam），只拿來當 SSH 跳板；s01@pve 只能登入 PVE 網頁，不能 SSH 進主機。</div>
+</div>
+
+<div class="step" id="f2">
+<h3><span class="sid">F2</span>建立資源池，把社團機器放進去<label class="done"><input type="checkbox" data-k="f2">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>Permissions</span><i>›</i><span>Pools</span><i>›</i><span>Create</span></div>
+<p>Name 填 <code>pool-s01</code>，Comment 填 <code>社團測試機</code>，按 OK。接著把左側樹狀圖切到資源池檢視：</p>
+<div class="path"><span>左上角 Server View ▾</span><i>›</i><span>Pool View</span><i>›</i><span>pool-s01</span><i>›</i><span>Members</span><i>›</i><span>Add ▾</span><i>›</i><span>Virtual Machine</span></div>
+<figure><div class="mk" id="m-pool"></div>
+<ul class="legend"><li><b>1</b>樹狀圖上方切成 Pool View</li><li><b>2</b>點 pool-s01</li><li><b>3</b>中間點 Members</li><li><b>4</b>Add › Virtual Machine，勾 121、122、123</li></ul></figure>
+<div class="ok"><b>確認</b>Members 清單有 121、122、123 三台。做完把左上角切回 <b>Server View</b>，之後的步驟都用 Server View。</div>
+</div>
+
+<div class="step" id="f3">
+<h3><span class="sid">F3</span>授權：三條規則，各管一件事<label class="done"><input type="checkbox" data-k="f3">完成</label></h3>
+<div class="path"><span>Datacenter</span><i>›</i><span>Permissions</span><i>›</i><span>Add ▾</span><i>›</i><span>User Permission / Group Permission</span></div>
+<figure><div class="mk" id="m-perm"></div>
+<ul class="legend"><li><b>1</b>Datacenter › Permissions（最上面那個，不是 Users）</li><li><b>2</b>Add › User Permission</li><li><b>3</b>Path 選 /pool/pool-s01</li><li><b>4</b>Role 選 PVEVMAdmin</li><li><b>5</b>Propagate 保持勾選</li></ul></figure>
+<div class="tbl"><table class="stack">
+<thead><tr><th>#</th><th>Add 選項</th><th>Path</th><th>User / Group</th><th>Role</th><th>為什麼需要</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>User Permission</td><td class="m">/pool/pool-s01</td><td class="m">s01@pve</td><td class="m">PVEVMAdmin</td><td>完整管理池裡的 VM：開關機、Console、改硬體、快照、備份</td></tr>
+<tr><td>2</td><td>Group Permission</td><td class="m">/storage/local</td><td class="m">students</td><td class="m">PVEDatastoreUser</td><td>可以把備份寫進 local、看到儲存空間</td></tr>
+<tr><td>3</td><td>Group Permission</td><td class="m">/sdn/zones/localnetwork</td><td class="m">students</td><td class="m">PVESDNUser</td><td>PVE 8 起，VM 使用 vmbr1 也要權限，沒有這條會無法改網卡、無法還原</td></tr>
+</tbody></table></div>
+<p>每條規則 Propagate 都保持勾選。第 2、3 條給群組，以後新增 s02、s03 只要加進 students 就自動有；第 1 條因為每人的池不同，所以給個人。</p>
+<div class="ok"><b>確認</b>Datacenter › Permissions 清單有三列。到 <b>Permissions › Users</b> 選 s01，按上方 <b>Permissions</b> 按鈕，可以看到 s01 實際擁有的權限樹。</div>
+<div class="warn"><b>不要給 Administrator，也不要給在 /</b>路徑 <code>/</code> 等於整個資料中心，給了就看得到選課系統、也能開主機 Shell。權限只給剛好夠用的，這叫最小權限原則。</div>
+</div>
+
+<div class="step" id="f4">
+<h3><span class="sid">F4</span>用 s01 登入，逐項測試<label class="done"><input type="checkbox" data-k="f4">完成</label></h3>
+<p>開一個<b>無痕視窗</b>（Ctrl+Shift+N），連 <code>https://10.24.4.114:8006</code>，User name <code>s01</code>，Realm 選 <b>Proxmox VE authentication server</b>。原本 root 的視窗不要關，方便對照。</p>
+<figure><div class="mk" id="m-s01"></div>
+<ul class="legend"><li><b>1</b>右上角顯示 s01@pve</li><li><b>2</b>樹狀圖只有池裡的三台、local、localnetwork</li><li><b>3</b>點 PVE-1 時中間沒有 Shell</li></ul></figure>
+<div class="tbl"><table class="stack">
+<thead><tr><th>測試</th><th>操作</th><th>預期</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>看得到什麼</td><td>看左側樹狀圖</td><td>只有 121、122、123，看不到 101、102、120、950</td><td></td></tr>
+<tr><td>開關機</td><td>121 › Shutdown，再 Start</td><td>成功</td><td></td></tr>
+<tr><td>快照</td><td>121 › Snapshots › Take Snapshot，Name <code>s01-test</code></td><td>成功</td><td></td></tr>
+<tr><td>備份</td><td>121 › Backup › Backup now，Storage local</td><td>成功</td><td></td></tr>
+<tr><td>主機 Shell</td><td>點 PVE-1</td><td>中間選單沒有 Shell</td><td></td></tr>
+<tr><td>建立 VM</td><td>右上角 Create VM，照 A4 填到 Finish</td><td>失敗，出現 Permission check failed</td><td></td></tr>
+<tr><td>搜尋選課系統</td><td>上方 Search 輸入 <code>web1</code></td><td>找不到任何結果</td><td></td></tr>
+</tbody></table></div>
+<div class="ok"><b>確認</b>前四項成功、後三項失敗，權限就設對了。測試完把 s01-test 快照刪掉。</div>
+</div>
+
+<div class="step" id="f5">
+<h3><span class="sid">F5</span>延伸：讓工讀生自己從範本開新機<label class="done"><input type="checkbox" data-k="f5">完成</label></h3>
+<p>目前 s01 只能管現有的三台。要讓他從範本 950 複製新的社團機，再用 root 加兩條：</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>Add 選項</th><th>Path</th><th>User / Group</th><th>Role</th><th>為什麼</th></tr></thead>
+<tbody>
+<tr><td>Group Permission</td><td class="m">/vms/950</td><td class="m">students</td><td class="m">PVETemplateUser</td><td>可以看到並複製範本</td></tr>
+<tr><td>User Permission</td><td class="m">/pool/pool-s01</td><td class="m">s01@pve</td><td class="m">PVEPoolUser</td><td>Clone 視窗的 Resource Pool 下拉選單才選得到 pool-s01</td></tr>
+</tbody></table></div>
+<p>用 s01 重新登入（權限在登入時讀取），950 › 右鍵 Clone：VM ID <code>124</code>、Name <code>club4</code>、<b>Resource Pool 選 pool-s01</b>，Cloud-Init 的 IP 填 <code>192.168.100.124/24</code>。</p>
+<div class="ok"><b>確認</b>s01 能看到 124，而且 root 那邊的 pool-s01 Members 自動多了 124。Resource Pool 沒選的話複製會失敗，因為 s01 只在 pool-s01 裡有建立 VM 的權限。</div>
+</div>
+
+<h4>單元四簡答</h4>
+<ol>
+<li>為什麼第 2、3 條權限給群組，第 1 條給個人？</li>
+<li>如果把 PVEVMAdmin 給在路徑 <code>/</code>，會發生什麼事？</li>
+<li>工讀生學期結束離職，最快、最安全的處理方式是什麼？</li>
+</ol>
+</div></section>
+
+<!-- ================= TROUBLE ================= -->
+<section class="band" id="trouble"><div class="wrap">
+<h2>常見錯誤與排除</h2>
+<p class="lead">本週的錯誤大多出在三個地方：快照與備份的狀態搞混、容器和 VM 的差異、權限少給一條。先看症狀屬於哪個單元，再對照下表。</p>
+<div class="tbl"><table class="stack">
+<thead><tr><th>#</th><th>單元</th><th>症狀</th><th>原因</th><th>處理</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>一</td><td>Rollback 後 web1 一直是灰色</td><td>快照沒存 RAM，倒回後本來就是關機狀態</td><td>按 Start，這是正常的</td></tr>
+<tr><td>2</td><td>一</td><td>Take Snapshot 按不下去或顯示 name 不合法</td><td>名稱有空格、中文，或用數字開頭</td><td>改用 <code>before-change</code> 這種格式</td></tr>
+<tr><td>3</td><td>一</td><td>Rollback 後 C1 之後做的其他設定也不見了</td><td>Rollback 會丟掉快照後的所有變更</td><td>改設定前先拍新快照；重要的東西靠備份</td></tr>
+<tr><td>4</td><td>一</td><td>備份失敗，訊息有 no space left on device</td><td>local 空間不夠</td><td>local › Backups 刪掉舊備份，或降低 Keep Last；刪掉不用的 111</td></tr>
+<tr><td>5</td><td>一</td><td>111 開機後，選課網站在 web1 和奇怪的狀態間亂跳</td><td>還原機沒拔網路，和 web1 搶 .10 與浮動 IP</td><td>立刻 Stop 111，Hardware › Network Device 勾 Disconnect 後再開</td></tr>
+<tr><td>6</td><td>一</td><td>排程工作一直沒跑</td><td>Schedule 格式錯，或工作被設成 Disabled</td><td>選工作按 Edit 看 Enable 是否勾選；按 Run now 測試</td></tr>
+<tr><td>7</td><td>二</td><td>Create CT 的 Template 清單是空的</td><td>D1 還沒下載，或下載到別的儲存</td><td>local › CT Templates 確認有檔案</td></tr>
+<tr><td>8</td><td>二</td><td>容器 ping 不到 8.8.8.8</td><td>IPv4 選成 DHCP，或沒填 Gateway</td><td>120 › Network › 雙擊 net0，改成 Static 並填閘道</td></tr>
+<tr><td>9</td><td>二</td><td>從 Windows SSH 進容器被拒絕</td><td>容器範本預設不允許 root 用密碼 SSH</td><td>本課用 Console 操作容器；需要 SSH 時在容器內另建一般帳號</td></tr>
+<tr><td>10</td><td>二</td><td>D3 指令一直不結束</td><td>目標 IP 打錯，或容器沒開機</td><td>Ctrl+C 停止，檢查 T= 的 IP 與 120 的狀態</td></tr>
+<tr><td>11</td><td>三</td><td>E3 出現 unable to parse 或檔案不存在</td><td>檔名或路徑打錯</td><td>PVE Shell 執行 <code>ls /var/lib/vz/template/iso/</code> 看實際檔名</td></tr>
+<tr><td>12</td><td>三</td><td>開機顯示 Boot failed: not a bootable disk</td><td>Boot Order 沒勾 scsi0，或 Unused Disk 沒有接上</td><td>做 E3 的 Edit › Add，再做 E4 第 4 點</td></tr>
+<tr><td>13</td><td>三</td><td>Console 一片黑或停在 Starting serial terminal</td><td>Display 沒改 serial0，或還在開機</td><td>Display 改 Serial terminal 0；等 30 秒後按 Enter</td></tr>
+<tr><td>14</td><td>三</td><td>SSH 一直要求 student 的密碼，然後 Permission denied</td><td>金鑰沒貼好，或 Windows 用的不是同一組金鑰</td><td>Cloud-Init › SSH public key 重貼，按 Regenerate Image，Reboot VM</td></tr>
+<tr><td>15</td><td>三</td><td>三台 IP 都一樣或沒有 IP</td><td>範本裡填了 IP，或複製後忘了填</td><td>各台 Cloud-Init › IP Config 分別設定，Regenerate Image 後 Reboot</td></tr>
+<tr><td>16</td><td>三</td><td>刪除範本 950 出現 base volume is used by linked clone</td><td>121 到 123 是 Linked Clone</td><td>先刪掉這些 VM，或當初改用 Full Clone</td></tr>
+<tr><td>17</td><td>四</td><td>s01 登入顯示 Login failed</td><td>Realm 選成 Linux PAM</td><td>Realm 改選 Proxmox VE authentication server</td></tr>
+<tr><td>18</td><td>四</td><td>s01 登入後什麼都看不到</td><td>權限給在 Users 頁籤而不是 Datacenter › Permissions，或 Path 打錯</td><td>Datacenter › Permissions 檢查三列是否存在</td></tr>
+<tr><td>19</td><td>四</td><td>s01 改網卡或還原時出現 Permission check failed (/sdn/zones/localnetwork/vmbr1, SDN.Use)</td><td>少了 F3 第 3 條</td><td>補上 PVESDNUser 權限</td></tr>
+<tr><td>20</td><td>四</td><td>s01 Clone 時 Resource Pool 選單是空的</td><td>少了 F5 的 PVEPoolUser</td><td>補上後登出再登入</td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- ================= TEACHER ================= -->
+<section class="band" id="teacher" style="background:var(--lime)"><div class="wrap">
+<h2>教師手冊</h2>
+<div class="two">
+<div>
+<h4>課前準備</h4>
+<ol>
+<li>確認上週的 101、102、浮動 IP、DNAT 仍正常（課前檢查那一節）。</li>
+<li>先替全班下載共用檔案，學生做到 D1、E1 時只要確認清單有檔案，省下等待時間：local › CT Templates 下載 ubuntu-24.04-standard；local › ISO Images 下載 noble cloud image。</li>
+<li>檢查空間：每台 VM 備份約 1 到 2 GB，容器約 1 GB，Linked Clone 每台只多幾百 MB。</li>
+</ol>
+<p class="where">PVE Shell</p>
+<div class="cb"><pre><code>pvesm status
+df -h /var/lib/vz
+ls -lh /var/lib/vz/dump /var/lib/vz/template/cache /var/lib/vz/template/iso</code></pre></div>
+<h4>時間分配（兩堂各 100 分鐘）</h4>
+<div class="tbl"><table>
+<thead><tr><th>內容</th><th class="m">分鐘</th></tr></thead>
+<tbody>
+<tr><td>任務說明、課前檢查</td><td class="m">10</td></tr>
+<tr><td>單元一 C1 到 C3 快照</td><td class="m">25</td></tr>
+<tr><td>單元一 C4 到 C6 備份、排程、還原</td><td class="m">35</td></tr>
+<tr><td>單元二 D1 到 D5</td><td class="m">30</td></tr>
+<tr><td>單元三 E1 到 E8</td><td class="m">60</td></tr>
+<tr><td>單元四 F1 到 F5</td><td class="m">35</td></tr>
+<tr><td>簡答討論</td><td class="m">5</td></tr>
+</tbody></table></div>
+<p>C4 備份、C6 還原、E1 下載都有 2 到 3 分鐘等待，適合講快照與備份的差別、3-2-1 備份原則。</p>
+<h4>評分建議</h4>
+<p>功能完成 60%（每單元 15%）、截圖與比較表 20%、簡答 20%。</p>
+</div>
+<div>
+<h4>多組學生共用一台 PVE</h4>
+<p>沿用上週第 N 組的規則，本週每組再分一段 10 個 IP，不會和 web1、web2（.N0、.N1）及浮動 IP（.10N）重疊。</p>
+<div class="tbl"><table>
+<thead><tr><th>項目</th><th>第 N 組</th><th>第 2 組範例</th></tr></thead>
+<tbody>
+<tr><td>還原測試機</td><td class="m">N11</td><td class="m">211</td></tr>
+<tr><td>容器 ID / IP</td><td class="m">N20 / .(110+10N)</td><td class="m">220 / .130</td></tr>
+<tr><td>測試機 ID</td><td class="m">N21–N23</td><td class="m">221–223</td></tr>
+<tr><td>測試機 IP</td><td class="m">.(111+10N) 起三個</td><td class="m">.131–.133</td></tr>
+<tr><td>Cloud-Init 範本</td><td colspan="2">全班共用 950，由老師做 E1 到 E6</td></tr>
+<tr><td>帳號 / 池</td><td class="m">sNN / pool-sNN</td><td class="m">s02 / pool-s02</td></tr>
+<tr><td>排程備份</td><td colspan="2">老師建一個工作，Selection mode 用 Pool based 或勾全部 web，避免多個工作同時在 21:00 搶磁碟</td></tr>
+</tbody></table></div>
+<p>單元四做完後，可以改成每位學生用自己的 sNN@pve 帳號上課，不再發 root 密碼。學生需要 DNAT 或 Shell 的步驟由老師示範。</p>
+<h4>簡答參考答案</h4>
+<p><b>單元一：</b>快照適合短時間、可預期的變更（改設定、升級套件前），幾秒完成，倒回也快，但和 VM 存在同一個磁碟檔，VM 刪掉或硬碟壞掉就一起消失。備份是獨立檔案，適合每日保護與災難復原，可以還原成新的 VM。本機備份和 VM 在同一顆 NVMe，硬碟壞掉備份也沒了，要再複製到另一台機器或外接儲存（3-2-1：3 份資料、2 種媒體、1 份異地）。C2 時網站沒停是 web2 接手，但 web1 仍是壞的，此時已經沒有備援，web2 再出事網站就停了，所以要盡快修回 web1。</p>
+<p><b>單元二：</b>容器沒有自己的核心，開機只是啟動幾個程序，不用經過 BIOS 與核心開機，所以 uname -r 和主機相同。選課系統改容器：支持是省記憶體、開機快；反對是 keepalived 在非特權容器需要額外設定網路權限、隔離較弱、上週的流程都是 VM。需要 Windows、不同核心、自己的核心模組、或強隔離（例如給外人使用）時一定要用 VM。</p>
+<p><b>單元三：</b>Linked Clone 快、省空間，但依賴範本，範本壞了全部受影響，效能也稍差；Full Clone 完全獨立但慢、佔空間。web1、web2 是正式服務，應用 Full Clone。雲端映像從未開機，沒有 machine-id 與 SSH 主機金鑰，cloud-init 在每台第一次開機時才產生。30 台用舊方法每台約 10 分鐘的改 IP 加重開，而且一次只能一台；新方法每台約 1 分鐘的點選，可以同時開機。</p>
+<p><b>單元四：</b>儲存和網路權限每個學生都一樣，給群組只要設一次；資源池每人不同，所以給個人。PVEVMAdmin 給在 / 會讓 s01 管理所有 VM，包含選課系統。離職時把帳號的 Enabled 取消勾選（或靠 Expire 自動停用），保留紀錄；確定不需要再刪帳號與資源池。</p>
+</div>
+</div>
+<div class="tip"><b>版本提醒</b>本手冊依 PVE 8.4 的介面撰寫。PVE 8 官方支援已於 2026-08-31 結束；PVE 9 起網頁介面可以直接匯入磁碟映像，E3 那一行 Shell 指令可能改成在 Hardware › Add 點選，升級後請再核對。容器範本與雲端映像的版本號會隨更新改變，上課前先實際下載一次。</div>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="wrap">PVE 本週功能實作手冊：快照與備份、LXC、Cloud-Init、使用者權限 · 環境：Proxmox VE 8.4.21、Ubuntu 24.04 · 接續「選課系統不能停」手冊 · 介面圖為示意，依實際版本可能略有差異。</div></footer>
+
+<script>
+{
+/* ---------- Proxmox UI mock renderer ---------- */
+const N = s => s.replace(/\{(\d)\}/g,'<b class="n">$1</b>');
+const ALL = [['101','web1','run'],['102','web2','run'],['120','ct-news','ct'],['121','club1','run'],['122','club2','run'],['123','club3','run'],['900','tpl-ubuntu','tpl'],['950','tpl-cloud','tpl']];
+const icon = {dc:'▦',node:'▣',run:'▶',off:'▭',tpl:'▤',net:'⇄',st:'▥',ct:'◫',ctoff:'◫',pool:'▧'};
+function tree(o){
+  let it;
+  if(o.items) it = o.items;
+  else {
+    const vms = o.vms || ALL;
+    it = [['dc',0,'Datacenter','dc'],['node',1,'PVE-1','node']]
+      .concat(vms.map(v=>[v[0],2,v[0]+' ('+v[1]+')',v[2]]))
+      .concat([['net',2,'localnetwork (PVE-1)','net'],['local',2,'local (PVE-1)','st']]);
+  }
+  const head = '<div class="th'+(o.viewhl?' hl':'')+'" style="position:relative">'+(o.view||'Server View')+' ▾'+(o.viewhl?'<b class="n">'+o.viewhl+'</b>':'')+'</div>';
+  return head + it.map(([k,l,t,ic])=>{
+    const sel = o.sel===k ? ' sel':'' , hl = o.thl&&o.thl[k] ? ' hl':'';
+    const n = o.thl&&o.thl[k] ? '<b class="n">'+o.thl[k]+'</b>':'';
+    return '<div class="ti'+sel+hl+'" style="padding-left:'+(8+l*16)+'px"><span class="ic '+(ic==='run'||ic==='ct'?'run':'')+'">'+icon[ic]+'</span>'+t+n+'</div>';
+  }).join('');
+}
+function menu(o){
+  if(!o.menu) return '';
+  return '<div class="pv-menu">'+o.menu.map(m=>{
+    const sub = m.startsWith('-'), t = sub?m.slice(1):m;
+    const sel = o.msel===t?' sel':'', h = o.mhl&&o.mhl[t];
+    return '<div class="mi'+(sub?' sub':'')+sel+(h?' hl':'')+'">'+t+(h?'<b class="n">'+h+'</b>':'')+'</div>';
+  }).join('')+'</div>';
+}
+function pve(o){
+  const user = o.user || 'root@pam';
+  return '<div class="pve">'
+   +'<div class="pv-top"><span class="logo">PRO<em>X</em>MOX</span><span class="ver">Virtual Environment 8.4.21</span><span class="srch">Search</span><span class="sp"></span><span class="btn">Documentation</span><span class="btn b">Create VM</span><span class="btn b">Create CT</span><span class="'+(o.userhl?'hl':'')+'" style="position:relative;padding:2px 4px">'+user+' ▾'+(o.userhl?'<b class="n">'+o.userhl+'</b>':'')+'</span></div>'
+   +'<div class="pv-body"><div class="pv-tree'+(o.treehl?' hl':'')+'" style="position:relative">'+tree(o)+(o.treehl?'<b class="n" style="right:6px;top:30px">'+o.treehl+'</b>':'')+'</div>'
+   +menu(o)
+   +'<div class="pv-main"><div class="pv-bar"><span class="tt">'+o.title+'</span>'+N(o.tools||'')+'</div><div class="pv-c">'+N(o.body||'')+'</div></div></div>'
+   +N(o.over||'')
+   +'</div>';
+}
+const dcMenu = ['Search','Summary','Notes','Cluster','Options','Storage','Backup','Replication','Permissions','-Users','-API Tokens','-Two Factor','-Groups','-Pools','-Roles','-Realms','HA','SDN','Firewall','Notifications','Support'];
+const nodeMenu = ['Search','Summary','Notes','Shell','System','-Network','-DNS','Updates','Firewall','Disks','Task History','Subscription'];
+const vmMenu = ['Summary','Console','Hardware','Cloud-Init','Options','Task History','Monitor','Backup','Replication','Snapshots','Firewall','Permissions'];
+const stMenu = ['Summary','Backups','ISO Images','CT Templates','Permissions'];
+const vmTools = '<span class="btn">▶ Start</span><span class="btn">⏻ Shutdown ▾</span><span class="btn">&gt;_ Console ▾</span><span class="btn">More ▾</span><span class="btn">Help</span>';
+const tplTools = '<span class="btn">Clone</span><span class="btn">More ▾</span><span class="btn">Help</span>';
+const dcTools = '<span class="btn">Help</span>';
+const dlg = (title,fm,ft,st)=>'<div class="dlg"'+(st?' style="'+st+'"':'')+'><div class="dh"><span>'+title+'</span><span>✕</span></div>'+fm+'<div class="ft">'+ft+'</div></div>';
+const fm = rows => '<div class="fm">'+rows.map(([l,v,c])=>'<label>'+l+'</label><div class="'+(c||'fld')+'" style="position:relative">'+v+'</div>').join('')+'</div>';
+const M = {};
+
+M['m-snap'] = pve({sel:'101',thl:{'101':1},title:'Virtual Machine 101 (web1) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Snapshots',mhl:{'Snapshots':2},
+  body:'<div style="margin-bottom:6px"><span class="btn hl" style="position:relative">Take Snapshot{3}</span> <span class="btn">Rollback</span> <span class="btn">Edit</span> <span class="btn">Remove</span></div><table><tr><th>Name</th><th>RAM</th><th>Date/Status</th><th>Description</th></tr><tr><td>⮕ NOW</td><td></td><td></td><td>You are here!</td></tr></table><div style="height:200px"></div>',
+  over:dlg('Take Snapshot of VM 101',fm([['Name:','before-change{4}','fld hl'],['Include RAM:','☐{5}','hl'],['Description:','上線版本，nginx 正常<br><br>','fld']]),'<span class="btn b">Take Snapshot</span>','top:96px;width:430px;left:auto;right:20px;transform:none')});
+
+M['m-roll'] = pve({sel:'101',title:'Virtual Machine 101 (web1) on node \'PVE-1\'',tools:vmTools.replace('▶ Start','<span class="hl" style="position:relative">▶ Start{3}</span>'),menu:vmMenu,msel:'Snapshots',
+  body:'<div style="margin-bottom:6px"><span class="btn">Take Snapshot</span> <span class="btn hl" style="position:relative">Rollback{2}</span> <span class="btn">Edit</span> <span class="btn">Remove</span></div><table><tr><th>Name</th><th>RAM</th><th>Date/Status</th><th>Description</th></tr><tr class="sel hl"><td style="position:relative">▾ before-change{1}</td><td></td><td>2026-12-16 10:02:31</td><td>上線版本，nginx 正常</td></tr><tr><td>&nbsp;&nbsp;&nbsp;⮕ NOW</td><td></td><td></td><td>You are here!</td></tr></table><div style="height:200px"></div>'});
+
+M['m-bk'] = pve({sel:'101',title:'Virtual Machine 101 (web1) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Backup',mhl:{'Backup':1},
+  body:'<div style="margin-bottom:6px"><span class="btn hl" style="position:relative">Backup now{2}</span> <span class="btn">Restore</span> <span class="btn">Show Configuration</span> <span class="btn">Edit Notes</span> <span class="btn">Remove</span> &nbsp;Storage: <span class="btn">local ▾</span></div><table><tr><th>Notes</th><th>Date</th><th>Format</th><th>Size</th></tr><tr><td colspan="4" style="color:#777">No backups</td></tr></table><div style="height:220px"></div>',
+  over:dlg('Backup VM 101',fm([['Storage:','local{3}','fld dd hl'],['Mode:','Snapshot{4}','fld dd hl'],['Compression:','ZSTD (fast and good){5}','fld dd hl'],['Notification:','Use global settings','fld dd'],['Protected:','☐',''],['Notes:','{{guestname}} 手動備份','fld']]),'<span class="btn b">Backup</span>','top:80px;width:470px;left:auto;right:16px;transform:none')});
+
+M['m-job'] = pve({sel:'dc',thl:{dc:1},title:'Datacenter',tools:dcTools,menu:dcMenu,msel:'Backup',mhl:{'Backup':2},
+  body:'<div style="margin-bottom:6px"><span class="btn">Add</span> <span class="btn">Remove</span> <span class="btn">Edit</span> <span class="btn">Job Detail</span> <span class="btn">Run now</span></div><table><tr><th>Enabled</th><th>Node</th><th>Schedule</th><th>Next Run</th><th>Storage</th><th>Selection</th></tr></table><div style="height:420px"></div>',
+  over:'<div class="dlg" style="top:40px;width:560px"><div class="dh"><span>Create: Backup Job</span><span>✕</span></div><div class="tabs"><span class="sel">General</span><span class="hl">Retention{5}</span><span>Note Template</span><span>Advanced</span></div>'
+   +fm([['Node:','-- All --','fld dd'],['Storage:','local','fld dd'],['Schedule:','21:00{3}','fld dd hl'],['Selection mode:','Include selected VMs','fld dd'],['Mode:','Snapshot','fld dd'],['Compression:','ZSTD (fast and good)','fld dd']])
+   +'<div style="padding:0 14px 10px"><table class="hl" style="position:relative"><tr><th></th><th>ID</th><th>Node</th><th>Status</th><th>Name</th><th>Type</th></tr><tr><td>☑</td><td>101</td><td>PVE-1</td><td>running</td><td>web1</td><td>VM</td></tr><tr><td>☑</td><td>102</td><td>PVE-1</td><td>running</td><td>web2</td><td>VM</td></tr><tr><td>☐</td><td>120</td><td>PVE-1</td><td>running</td><td>ct-news</td><td>CT</td></tr></table><b class="n" style="position:relative;float:right;top:-90px;right:-6px">4</b></div>'
+   +'<div class="ft"><span class="btn b">Create</span></div></div>'});
+
+M['m-restore'] = pve({sel:'local',thl:{local:1},vms:ALL.slice(0,3),title:'Storage \'local\' on node \'PVE-1\'',menu:stMenu,msel:'Backups',mhl:{'Backups':2},
+  body:'<div style="margin-bottom:6px"><span class="btn hl" style="position:relative">Restore{3}</span> <span class="btn">Show Configuration</span> <span class="btn">Edit Notes</span> <span class="btn">Remove</span></div><table><tr><th>Name</th><th>Notes</th><th>Date</th><th>Size</th></tr><tr class="sel"><td>vzdump-qemu-101-2026_12_16-10_15_02.vma.zst</td><td>web1 手動備份</td><td>2026-12-16 10:15</td><td>1.38 GB</td></tr><tr><td>vzdump-qemu-102-2026_12_16-10_31_40.vma.zst</td><td>web2 排程備份</td><td>2026-12-16 10:31</td><td>1.35 GB</td></tr></table><div style="height:250px"></div>',
+  over:dlg('Restore: VM',fm([['Source:','vzdump-qemu-101-2026_12_16-10_15_02.vma.zst','fld'],['Storage:','local','fld dd'],['VM:','111{4}','fld hl'],['Bandwidth Limit:','Defaults to target storage restore limit','fld'],['Unique:','☑{5}','hl'],['Start after restore:','☐{6}','hl'],['<b>Override Settings</b>','',''],['Name:','web1-restore','fld'],['Memory:','2048','fld']]),'<span class="btn b">Restore</span>','top:70px;width:520px;left:auto;right:16px;transform:none')});
+
+M['m-disc'] = pve({sel:'111',vms:[['101','web1','run'],['102','web2','run'],['111','web1-restore','off']],title:'Virtual Machine 111 (web1-restore) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Hardware',
+  body:'<div style="margin-bottom:6px"><span class="btn">Add ▾</span> <span class="btn">Remove</span> <span class="btn hl" style="position:relative">Edit{2}</span> <span class="btn">Revert</span></div><table><tr><td>Memory</td><td>2.00 GiB</td></tr><tr><td>Processors</td><td>2 (1 sockets, 2 cores)</td></tr><tr><td>Hard Disk (scsi0)</td><td>local:111/vm-111-disk-0.qcow2,discard=on,size=16G</td></tr><tr class="sel hl"><td style="position:relative">Network Device (net0){1}</td><td>virtio=BC:24:11:7F:2A:03,bridge=vmbr1,firewall=1</td></tr></table><div style="height:200px"></div>',
+  over:dlg('Edit: Network Device',fm([['Bridge:','vmbr1','fld dd'],['Model:','VirtIO (paravirtualized)','fld dd'],['MAC address:','BC:24:11:7F:2A:03','fld'],['Firewall:','☑',''],['Disconnect:','☑{3}','hl']]),'<span class="btn b">OK</span>','top:120px;width:420px;left:auto;right:16px;transform:none')});
+
+M['m-ctt'] = pve({sel:'local',thl:{local:1},vms:ALL.slice(0,2),title:'Storage \'local\' on node \'PVE-1\'',menu:stMenu,msel:'CT Templates',mhl:{'CT Templates':2},
+  body:'<div style="margin-bottom:6px"><span class="btn">Upload</span> <span class="btn">Download from URL</span> <span class="btn hl" style="position:relative">Templates{3}</span> <span class="btn">Remove</span></div><table><tr><th>Name</th><th>Format</th><th>Size</th></tr></table><div style="height:260px"></div>',
+  over:dlg('Templates',
+   '<div style="padding:8px 12px">Search: <span class="fld hl" style="display:inline-block;width:160px;position:relative">ubuntu{4}</span></div><div style="padding:0 12px 8px"><table><tr><th>Type</th><th>Package</th><th>Version</th><th>Description</th></tr><tr><td>lxc</td><td>ubuntu-22.04-standard</td><td>22.04-1</td><td>Ubuntu 22.04 Jammy (standard)</td></tr><tr class="sel"><td>lxc</td><td><b>ubuntu-24.04-standard</b></td><td>24.04-2</td><td>Ubuntu 24.04 Noble (standard)</td></tr><tr><td>lxc</td><td>ubuntu-24.10-standard</td><td>24.10-1</td><td>Ubuntu 24.10 Oracular (standard)</td></tr></table></div>',
+   '<span class="btn b hl" style="position:relative">Download{5}</span>','top:96px;width:600px;left:auto;right:16px;transform:none')});
+
+M['m-ct'] = pve({sel:'node',title:'Node \'PVE-1\'',tools:'',menu:nodeMenu,msel:'Summary',body:'<div style="height:440px"></div>',
+  over:'<div class="dlg" style="width:560px"><div class="dh"><span>Create: LXC Container</span><span>✕</span></div><div class="tabs"><span>General</span><span>Template</span><span>Disks</span><span>CPU</span><span>Memory</span><span class="sel hl">Network{1}</span><span>DNS</span><span>Confirm</span></div>'
+   +fm([['Name:','eth0','fld'],['MAC address:','auto','fld'],['Bridge:','vmbr1{2}','fld dd hl'],['VLAN Tag:','no VLAN','fld'],['Firewall:','☑',''],['IPv4:','◉ Static{3} &nbsp; ◯ DHCP','hl'],['IPv4/CIDR:','192.168.100.120/24{4}','fld hl'],['Gateway (IPv4):','192.168.100.1','fld hl'],['IPv6:','◉ Static &nbsp; ◯ DHCP &nbsp; ◯ SLAAC',''],['IPv6/CIDR:','None','fld']])
+   +'<div class="ft"><span class="btn">Back</span><span class="btn b">Next</span></div></div>'});
+
+M['m-ci'] = pve({sel:'950',vms:[['101','web1','run'],['102','web2','run'],['950','tpl-cloud','off']],title:'Virtual Machine 950 (tpl-cloud) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Hardware',mhl:{'Hardware':1},
+  body:'<div style="margin-bottom:6px;position:relative"><span class="btn hl" style="position:relative">Add ▾{2}</span> <span class="btn">Remove</span> <span class="btn">Edit</span> <span class="btn">Disk Action ▾</span> <span class="btn">Revert</span></div><table><tr><td>Memory</td><td>1.00 GiB</td></tr><tr><td>Processors</td><td>2 (1 sockets, 2 cores)</td></tr><tr><td>Display</td><td>Default</td></tr><tr class="hl"><td style="position:relative">Hard Disk (scsi0){4}</td><td>local:950/vm-950-disk-0.qcow2,discard=on,size=11772M</td></tr><tr><td>Network Device (net0)</td><td>virtio=BC:24:11:3C:91:E0,bridge=vmbr1,firewall=1</td></tr></table><div style="height:120px"></div>',
+  over:'<div class="ctx" style="left:400px;top:92px"><div>Hard Disk</div><div>CD/DVD Drive</div><div>Network Device</div><div>EFI Disk</div><div>TPM State</div><div>USB Device</div><div>PCI Device</div><div class="hl">Serial Port</div><div class="hl" style="position:relative">CloudInit Drive{3}</div><div>Audio Device</div><div>VirtIO RNG</div></div>'});
+
+M['m-cit'] = pve({sel:'950',vms:[['101','web1','run'],['102','web2','run'],['950','tpl-cloud','off']],title:'Virtual Machine 950 (tpl-cloud) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Cloud-Init',mhl:{'Cloud-Init':1},
+  body:'<div style="margin-bottom:6px"><span class="btn">Edit</span> <span class="btn">Regenerate Image</span></div><table><tr class="hl"><td style="position:relative">User{2}</td><td>student</td></tr><tr><td>Password</td><td>**********</td></tr><tr><td>DNS domain</td><td>use host settings</td></tr><tr><td>DNS servers</td><td>8.8.8.8</td><tr class="hl"><td style="position:relative">SSH public key{3}</td><td>ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI… student@PC</td></tr><tr class="hl"><td style="position:relative">Upgrade packages{4}</td><td>No</td></tr><tr class="hl"><td style="position:relative">IP Config (net0){5}</td><td style="color:#777">（範本先不填）</td></tr></table><div style="height:140px"></div>'});
+
+M['m-ip'] = pve({sel:'121',thl:{'121':1},vms:[['121','club1','off'],['122','club2','off'],['123','club3','off'],['950','tpl-cloud','tpl']],title:'Virtual Machine 121 (club1) on node \'PVE-1\'',tools:vmTools,menu:vmMenu,msel:'Cloud-Init',
+  body:'<div style="margin-bottom:6px"><span class="btn">Edit</span> <span class="btn">Regenerate Image</span></div><table><tr><td>User</td><td>student</td></tr><tr><td>Password</td><td>**********</td></tr><tr><td>DNS servers</td><td>8.8.8.8</td></tr><tr><td>SSH public key</td><td>ssh-ed25519 AAAAC3Nza… student@PC</td></tr><tr><td>Upgrade packages</td><td>No</td></tr><tr class="sel hl"><td style="position:relative">IP Config (net0){2}</td><td></td></tr></table><div style="height:200px"></div>',
+  over:dlg('Edit: IP Config (net0)',fm([['IPv4:','◉ Static{3} &nbsp; ◯ DHCP','hl'],['IPv4/CIDR:','192.168.100.121/24{4}','fld hl'],['Gateway (IPv4):','192.168.100.1','fld hl'],['IPv6:','◉ Static &nbsp; ◯ DHCP &nbsp; ◯ SLAAC',''],['IPv6/CIDR:','','fld']]),'<span class="btn b">OK</span>','top:130px;width:430px;left:auto;right:16px;transform:none')});
+
+M['m-user'] = pve({sel:'dc',title:'Datacenter',tools:dcTools,menu:dcMenu,msel:'Users',mhl:{'Users':1},
+  body:'<div style="margin-bottom:6px"><span class="btn hl" style="position:relative">Add{2}</span> <span class="btn">Edit</span> <span class="btn">Remove</span> <span class="btn">Password</span> <span class="btn">Permissions</span></div><table><tr><th>User name</th><th>Realm</th><th>Enabled</th><th>Expire</th><th>Name</th></tr><tr><td>root</td><td>pam</td><td>Yes</td><td>never</td><td></td></tr></table><div style="height:360px"></div>',
+  over:dlg('Add: User',fm([['User name:','s01','fld'],['Realm:','Proxmox VE authentication server{3}','fld dd hl'],['Password:','●●●●●●●●','fld'],['Confirm password:','●●●●●●●●','fld'],['Group:','students{4}','fld dd hl'],['Expire:','2027-01-31{5}','fld dd hl'],['Enabled:','☑',''],['First Name:','工讀生','fld'],['Comment:','社團測試機管理','fld']]),'<span class="btn b">Add</span>','top:60px;width:480px;left:auto;right:16px;transform:none')});
+
+M['m-pool'] = pve({view:'Pool View',viewhl:1,sel:'pool',thl:{pool:2},items:[['dc',0,'Datacenter','dc'],['pool',1,'pool-s01','pool'],['121',2,'121 (club1)','run'],['122',2,'122 (club2)','run'],['123',2,'123 (club3)','run']],title:'Resource Pool: pool-s01',tools:dcTools,menu:['Summary','Members','Permissions'],msel:'Members',mhl:{'Members':3},
+  body:'<div style="margin-bottom:6px;position:relative"><span class="btn hl" style="position:relative">Add ▾{4}</span> <span class="btn">Remove</span></div><table><tr><th>Type</th><th>Description</th><th>Node</th><th>Status</th></tr><tr><td>qemu</td><td>club1 (121)</td><td>PVE-1</td><td>running</td></tr><tr><td>qemu</td><td>club2 (122)</td><td>PVE-1</td><td>running</td></tr><tr><td>qemu</td><td>club3 (123)</td><td>PVE-1</td><td>running</td></tr></table><div style="height:120px"></div>',
+  over:'<div class="ctx" style="left:390px;top:96px"><div class="hl">Virtual Machine</div><div>Storage</div></div>'});
+
+M['m-perm'] = pve({sel:'dc',title:'Datacenter',tools:dcTools,menu:dcMenu,msel:'Permissions',mhl:{'Permissions':1},
+  body:'<div style="margin-bottom:6px"><span class="btn hl" style="position:relative">Add ▾{2}</span> <span class="btn">Remove</span></div><table><tr><th>Path</th><th>User/Group/API Token</th><th>Role</th><th>Propagate</th></tr><tr><td>/storage/local</td><td>@students</td><td>PVEDatastoreUser</td><td>true</td></tr><tr><td>/sdn/zones/localnetwork</td><td>@students</td><td>PVESDNUser</td><td>true</td></tr></table><div style="height:300px"></div>',
+  over:dlg('Add: User Permission',fm([['Path:','/pool/pool-s01{3}','fld dd hl'],['User:','s01@pve','fld dd'],['Role:','PVEVMAdmin{4}','fld dd hl'],['Propagate:','☑{5}','hl']]),'<span class="btn b">Add</span>','top:110px;width:440px;left:auto;right:16px;transform:none')});
+
+M['m-s01'] = pve({user:'s01@pve',userhl:1,treehl:2,sel:'node',vms:[['121','club1','run'],['122','club2','run'],['123','club3','run']],title:'Node \'PVE-1\'',tools:'<span class="btn">Help</span>',menu:['Search','Summary','Notes','Task History','Subscription'],mhl:{'Summary':3},msel:'Summary',
+  body:'<div style="color:#777;padding:6px 0">沒有 Shell、System、Network、Disks、Updates：s01 沒有主機的權限。</div><div style="height:260px"></div>'});
+
+for(const id in M){const el=document.getElementById(id); if(el) el.innerHTML=M[id];}
+
+/* ---------- unit diagram ---------- */
+const cap = document.getElementById('cap');
+const T = {
+  all:'本週全部的東西都在 PVE-1 這一台主機裡：web1、web2 沿用上週，新增容器 120、Cloud-Init 範本 950 與三台測試機，工讀生帳號只看得到虛線框起來的資源池。',
+  g1:'單元一：web1 改設定前先拍快照 before-change；每晚 21:00 由 vzdump 把 web1、web2 打包成備份檔，放在 local 的 dump 資料夾。',
+  g2:'單元二：容器 ct-news 從 local 的 CT 範本建立，直接借用 PVE 主機的核心，512 MiB 記憶體就能跑 nginx。',
+  g3:'單元三：雲端映像變成範本 950，複製三份後只在 Cloud-Init 頁填 IP，第一次開機自動設定好主機名稱、帳號與金鑰。',
+  g4:'單元四：工讀生用 s01@pve 登入，只拿到 pool-s01 的權限，看不到選課系統，也開不了主機 Shell。'
+};
+function setS(k){
+  ['g1','g2','g3','g4'].forEach(g=>document.querySelectorAll('#dia .'+g).forEach(e=>e.classList.toggle('off',k!=='all'&&k!==g)));
+  cap.textContent = T[k];
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));
+}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
+setS('all');
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('.cb').forEach(cb=>{
+  const b = document.createElement('button'); b.type='button'; b.className='cp'; b.textContent='複製';
+  b.addEventListener('click',async()=>{
+    const t = cb.querySelector('pre').innerText;
+    try{ await navigator.clipboard.writeText(t); b.textContent='已複製'; }
+    catch(e){ const r=document.createRange(); r.selectNodeContents(cb.querySelector('pre')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent='已選取，按 Ctrl+C'; }
+    setTimeout(()=>b.textContent='複製',1800);
+  });
+  cb.appendChild(b);
+});
+
+/* ---------- progress checkboxes ---------- */
+let saved = {};
+try{ saved = JSON.parse(localStorage.getItem('pve-wk2-done')||'{}'); }catch(e){}
+document.querySelectorAll('.done input').forEach(c=>{
+  c.checked = !!saved[c.dataset.k];
+  c.addEventListener('change',()=>{ saved[c.dataset.k]=c.checked; try{ localStorage.setItem('pve-wk2-done',JSON.stringify(saved)); }catch(e){} });
+});
+}
+</script>
+</body>
+</html>
