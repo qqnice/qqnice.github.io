@@ -109,6 +109,7 @@ OVERRIDES={
 'linux/06Graylog 進階.html':('Graylog 進階操作與整合實戰（互動模擬）','Extractor 欄位萃取、Pipeline 規則與告警通知進階實作。'),
 'linux/07 Ubuntu 24.04 固定 IP 教學器.html':('Ubuntu 24.04 固定 IP（Netplan YAML）互動產生器','輸入網卡、IP、Gateway 與 DNS，一鍵產生正確縮排的 Netplan 設定檔。'),
 'linux/Aws_shield.html':('AWS Shield 防禦 DDoS 原理與架構圖解','互動圖解 AWS Shield Standard / Advanced 的 L3/L4/L7 DDoS 防護架構。'),
+'linux/pve-ops-manual/index.html':('選課系統上線之後：PVE 快照、LXC、Cloud-Init 與帳號權限實作手冊','接續 web1/web2 備援環境的四單元學生與教師實作手冊：快照與排程備份還原、LXC 容器比較、Cloud-Init 範本快速開機與 RBAC 權限管理。'),
 'linux/pve-ha-manual/index.html':('選課系統不能停：PVE 單機 VM 備援實作手冊','Proxmox VE 上用 keepalived 浮動 IP 與 nginx 實作 web1/web2 自動接手與故障演練的完整學生實作手冊。'),
 'linux/pve-guide/index.html':('Proxmox VE 9.3 互動式學習導覽','KVM vs LXC 雙軌模擬器、HA 斷電故障演練、Socket vs Core 授權試算機與 5 階段實戰學習地圖。'),
 'unreal/unrealev/index.html':('ElevatorKit 學生操作手冊','由四個實作關卡，逐步建立電梯的完整行為。'),
